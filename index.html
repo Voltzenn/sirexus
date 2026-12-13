@@ -29,6 +29,7 @@ a:hover{text-decoration:underline}
 .nav.on .jml{background:var(--biru-muda)}
 .side-foot{margin-top:auto;padding:0 26px;font-size:11.5px;color:#b9ccff;line-height:1.5}
 .main{flex:1;min-width:0;padding:26px 30px 40px}
+.main>*{max-width:1480px;margin-left:auto;margin-right:auto}
 .top{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
 .top h1{font-size:24px;font-weight:700;margin:0}
 .top .sub{color:var(--abu);margin-top:2px}
@@ -43,7 +44,7 @@ a:hover{text-decoration:underline}
 .user-menu button{display:flex;gap:8px;align-items:center;width:100%;border:none;background:none;padding:9px 10px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
 .user-menu button:hover{background:var(--latar)}
 .user-menu #btnKeluar{color:var(--merah)}
-.status{min-height:1.2em;margin:-8px 0 10px;color:var(--biru);font-weight:500;font-size:12.5px}
+.status{min-height:1.2em;margin:-8px auto 10px;color:var(--biru);font-weight:500;font-size:12.5px}
 .status.error{color:var(--merah)}
 .panel{background:#fff;border:1px solid var(--garis);border-radius:16px;padding:20px}
 .hal{display:none}.hal.on{display:block}
@@ -82,7 +83,9 @@ table.reg{width:100%;border-collapse:separate;border-spacing:0 7px;table-layout:
 .berkas a:hover{text-decoration:none;background:#dbe7ff}
 details.tim summary{cursor:pointer;color:var(--biru);font-weight:500;list-style:none;font-size:12.5px}
 details.tim summary::-webkit-details-marker{display:none}
-details.tim div{margin-top:6px;font-size:12px;line-height:1.5}
+details.tim .daftar{margin-top:8px;display:grid;grid-template-columns:auto 1fr;column-gap:6px;row-gap:3px;font-size:12px;line-height:1.45}
+details.tim .daftar .n{text-align:right;color:var(--abu);font-variant-numeric:tabular-nums}
+details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color:var(--abu);margin-top:4px}
 .st{display:inline-flex;align-items:center;gap:6px;font-weight:500}
 .st i{width:7px;height:7px;border-radius:50%;display:inline-block}
 .st.proses{color:var(--kuning)}.st.proses i{background:#e0a100}
@@ -204,7 +207,7 @@ details.tim div{margin-top:6px;font-size:12px;line-height:1.5}
         <button class="primary" id="btnAdd"><i class="ti ti-plus" aria-hidden="true"></i> Tambah</button>
       </div>
       <table class="reg">
-        <colgroup><col style="width:54px"><col style="width:96px"><col style="width:170px"><col><col style="width:120px"><col style="width:130px"><col style="width:150px"><col style="width:120px"></colgroup>
+        <colgroup><col style="width:50px"><col style="width:100px"><col style="width:160px"><col><col style="width:250px"><col style="width:130px"><col style="width:150px"><col style="width:96px"></colgroup>
         <thead><tr><th>No</th><th>Jenis</th><th>Surat tugas</th><th>Uraian kegiatan</th><th>Tim</th><th>Status</th><th>LHP</th><th style="text-align:right">Aksi</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
@@ -568,6 +571,20 @@ function loadTimForm(s){
   tim = parseTimStr(s);
   renderTimUI();
 }
+function daftarTimHtml(s){
+  const t = parseTimStr(s);
+  const baris = (no, nama) => `<span class="n">${no}.</span><span>${esc(nama)}</span>`;
+  let isi = "";
+  if(t.ahli){
+    isi = `<span class="peran">Ahli</span>` + baris(1, t.ahli);
+    if(t.anggota.length) isi += `<span class="peran">Anggota</span>` + t.anggota.map((n, i) => baris(i + 1, n)).join("");
+  }else{
+    const semua = [t.pj, t.ppj, t.dalnis, t.kt].map((n, i) => n ? [i + 1, n] : null).filter(Boolean)
+      .concat(t.anggota.map((n, j) => [5 + j, n]));
+    isi = semua.map(([no, n]) => baris(no, n)).join("");
+  }
+  return `<div class="daftar">${isi}</div>`;
+}
 function timHtml(s){
   const t = parseTimStr(s);
   const rows = [];
@@ -659,7 +676,7 @@ function renderTable(){
       <td><div class="surat">${esc(x.surat) || "-"}</div><div class="kecil">${fmt(x.tglSurat)}</div>
         <div class="berkas">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" title="Lihat PDF surat tugas"><i class="ti ti-file-type-pdf" aria-hidden="true"></i>ST</a>` : ""}${x.sppd ? `<a href="${esc(x.sppd)}" target="_blank" rel="noopener" title="Lihat SPPD"><i class="ti ti-table" aria-hidden="true"></i>SPPD</a>` : ""}</div></td>
       <td><div class="uraian" title="${esc(x.uraian)}">${esc(x.uraian) || "-"}</div><div class="kecil" style="margin-top:4px">${fmt(x.mulai)} s.d. ${fmt(x.selesai)}</div></td>
-      <td data-l="Tim">${jmlTim ? `<details class="tim"><summary>${jmlTim} orang <i class="ti ti-chevron-down" aria-hidden="true" style="font-size:13px"></i></summary><div>${timHtml(x.tim)}</div></details>` : '<span class="muted">-</span>'}</td>
+      <td data-l="Tim">${jmlTim ? `<details class="tim"><summary>${jmlTim} orang <i class="ti ti-chevron-down" aria-hidden="true" style="font-size:13px"></i></summary>${daftarTimHtml(x.tim)}</details>` : '<span class="muted">-</span>'}</td>
       <td data-l="Status"><span class="st ${selesai ? "selesai" : "proses"}"><i></i>${esc(x.status || "Proses")}</span>${tunda > 0 ? `<div><span class="badge tunda${BATAS_LHP_HARI && tunda > BATAS_LHP_HARI ? " merah" : ""}">Tertunda ${tunda} hari</span></div>` : ""}</td>
       <td data-l="LHP">${x.lhp ? `<div style="font-weight:500">${esc(x.lhp)}</div><div class="kecil">${fmt(x.tglLhp)}</div>` : '<span class="muted">Belum ada</span>'}</td>
       <td><div class="aksi">${bolehTulis() ? `<button class="ikon" title="Ubah kegiatan" aria-label="Ubah kegiatan" onclick="openForm(${x.row})"><i class="ti ti-pencil" aria-hidden="true"></i></button><button class="ikon" title="Buat SPPD" aria-label="Buat SPPD" onclick="buatSppd(${x.row})"><i class="ti ti-file-text" aria-hidden="true"></i></button>` : ""}</div></td>
