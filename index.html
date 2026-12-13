@@ -6,261 +6,226 @@
 
 
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
 <title>SIREXUS - Sistem Register x Irbansus</title>
 <style>
-:root{--ink:#15161c;--muted:#5b6470;--rim:rgba(255,255,255,.95)}
+:root{--biru:#1a56db;--biru-tua:#1446b8;--biru-muda:#eaf1ff;--ink:#1f2433;--abu:#6b7385;--garis:#e6e9f0;--latar:#f3f5f9;--merah:#c8312b;--kuning:#b7791f;--hijau:#1c7c45}
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:#e6e8ee;color:var(--ink);font-size:14px;min-height:100vh;position:relative}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:
-    radial-gradient(circle at 12% 78%,rgba(214,232,228,.9) 0 12%,transparent 26%),
-    radial-gradient(circle at 88% 14%,rgba(226,224,236,.9) 0 13%,transparent 28%),
-    radial-gradient(circle at 80% 85%,rgba(236,228,222,.8) 0 11%,transparent 24%),
-    radial-gradient(circle at 25% 22%,#ffffff 0 16%,transparent 30%),
-    linear-gradient(160deg,#f1f2f5,#e3e6eb)}
-.wrap{max-width:1280px;margin:0 auto;padding:24px 16px}
-.glass{background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.18));backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);border:1.5px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(20,22,40,.10),inset 0 1.5px 0 #fff,inset 0 -10px 18px rgba(255,255,255,.12)}
-.hero{border-radius:30px;padding:20px 26px;margin-bottom:18px}
-h1{font-family:'Outfit',system-ui,sans-serif;font-size:30px;margin:0 0 4px;font-weight:700;letter-spacing:-.3px;line-height:1.2}
-.sub{color:#2b2d36;margin:0;font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-.stat{border-radius:24px;padding:14px 18px}
-.stat .n{font-size:26px;font-weight:600}
-.stat .l{color:#2b2d36;font-size:12px;font-weight:500}
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-input,select,textarea{font:inherit;color:var(--ink);background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.8);border-radius:16px;padding:9px 14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 2px 6px rgba(20,22,40,.06),inset 0 1px 0 rgba(255,255,255,.7);transition:box-shadow .15s}
-input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(170,160,250,.5)}
-input[type=search]{flex:1;min-width:200px;border-radius:999px;padding-left:18px}
-textarea{width:100%;min-height:70px;resize:vertical}
-/* ===== Tombol: gaya kaca abu-abu dengan tepi terang ===== */
-button{font:inherit;cursor:pointer;border-radius:999px;padding:10px 20px;color:#1d2530;font-weight:600;background:linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,.05) 55%),linear-gradient(170deg,rgba(150,160,170,.55),rgba(105,115,125,.55));backdrop-filter:blur(16px) saturate(120%);-webkit-backdrop-filter:blur(16px) saturate(120%);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 24px rgba(40,46,56,.22),inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 3px rgba(20,24,30,.25);text-shadow:0 1px 0 rgba(255,255,255,.35);transition:transform .12s,box-shadow .12s}
-button:hover{box-shadow:0 14px 28px rgba(40,46,56,.28),inset 0 1.5px 0 #fff,inset 0 -2px 3px rgba(20,24,30,.25)}
-button:active{transform:scale(.97);box-shadow:0 4px 10px rgba(40,46,56,.22),inset 0 2px 4px rgba(20,24,30,.3)}
-button.primary{font-size:16px;font-weight:700;padding:14px 32px}
-button:not(.primary):not(.danger):not(.small){font-size:15px;padding:12px 26px}
-button.danger{color:#6b1020}
-button.small{padding:5px 14px;font-size:12px;box-shadow:0 6px 14px rgba(40,46,56,.18),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 2px rgba(20,24,30,.2)}
-button:disabled{opacity:.5;cursor:wait;transform:none}
-.status{color:#4a3fc7;margin-bottom:12px;min-height:1.2em;font-weight:500}
-.status.error{color:#be123c}
-.card{border-radius:26px;overflow:auto}
-table{width:100%;border-collapse:collapse;min-width:1100px}
-th,td{padding:12px 14px;border-bottom:1px solid rgba(20,22,40,.07);text-align:left;vertical-align:top}
-th{font-size:12px;background:rgba(255,255,255,.35);color:#2b2d36;position:sticky;top:0;font-weight:600;backdrop-filter:blur(12px)}
-tr:hover td{background:rgba(255,255,255,.35)}
-.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(255,255,255,.35);border:1.5px solid rgba(255,255,255,.85);backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(20,22,40,.06),inset 0 1px 0 #fff;white-space:nowrap}
-.muted{color:#9ca3af}
-.empty{text-align:center;color:var(--muted);padding:30px}
-.overlay{position:fixed;inset:0;background:rgba(20,22,40,.10);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
-.overlay.open{display:flex}
-.modal{border-radius:30px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:24px;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.2));backdrop-filter:blur(26px) saturate(200%);-webkit-backdrop-filter:blur(26px) saturate(200%);border:1.5px solid rgba(255,255,255,.85);box-shadow:0 30px 70px rgba(20,22,40,.20),inset 0 2px 0 #fff,inset 0 -12px 22px rgba(255,255,255,.14)}
-.modal h2{font-size:20px;margin:0 0 16px;font-weight:600}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
-.field label{font-size:12px;font-weight:600;color:#2b2d36}
-.full{grid-column:1/-1}
-.tim-add{display:flex;gap:10px}
-.tim-add select{flex:1;min-width:0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{background:rgba(255,255,255,.3);border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 6px 5px 13px;font-size:13px;display:flex;align-items:center;gap:6px;font-weight:500;backdrop-filter:blur(10px);box-shadow:0 4px 12px rgba(20,22,40,.08),inset 0 1px 0 #fff}
-.chip button{border:none;background:rgba(255,255,255,.5);padding:0 6px;cursor:pointer;color:var(--ink);font-size:14px;line-height:1.3;border-radius:999px;box-shadow:none}
-.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
-.confirm{display:none;background:rgba(255,255,255,.25);border:1.5px solid rgba(255,255,255,.85);border-radius:20px;padding:12px 14px;margin-top:12px;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;backdrop-filter:blur(14px)}
-.confirm.show{display:flex}
-a{color:#4a3fc7;font-weight:500;text-decoration:none}
+html,body{margin:0;height:100%}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--latar);color:var(--ink);font-size:13.5px}
+.ti{font-size:17px;line-height:1;vertical-align:-3px}
+a{color:var(--biru);text-decoration:none;font-weight:500}
 a:hover{text-decoration:underline}
-@media (max-width:600px){.grid2{grid-template-columns:1fr}.tim-add{flex-direction:column}}
-.roles{grid-template-columns:1fr}
-.field select{width:100%;min-width:0;text-overflow:ellipsis}
-select{max-width:100%}
-.beban{border-radius:24px;padding:16px 20px;margin-bottom:16px}
-.beban-judul{font-weight:600;font-size:14px;margin-bottom:12px}
-.beban-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px 18px}
-.beban-item{display:grid;grid-template-columns:1fr 70px 28px;align-items:center;gap:8px;font-size:13px}
+.muted{color:var(--abu)}
+.app{display:flex;min-height:100vh}
+.side{width:230px;flex:none;background:var(--biru);color:#fff;display:flex;flex-direction:column;padding:26px 0 18px;position:sticky;top:0;height:100vh}
+.brand{padding:0 26px 30px;font-size:21px;font-weight:700;letter-spacing:.2px}
+.brand small{display:block;font-size:12px;font-weight:400;color:#c9d8ff;margin-top:2px;letter-spacing:0}
+.nav{display:flex;align-items:center;gap:12px;width:calc(100% - 16px);margin:2px 0 2px 16px;padding:11px 16px;border:none;background:none;color:#dbe6ff;font:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer;border-radius:999px 0 0 999px}
+.nav:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav.on{background:var(--latar);color:var(--biru);font-weight:600}
+.nav .ti{font-size:19px}
+.nav .jml{margin-left:auto;font-size:11px;background:rgba(255,255,255,.18);border-radius:999px;padding:1px 8px}
+.nav.on .jml{background:var(--biru-muda)}
+.side-foot{margin-top:auto;padding:0 26px;font-size:11.5px;color:#b9ccff;line-height:1.5}
+.main{flex:1;min-width:0;padding:26px 30px 40px}
+.top{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
+.top h1{font-size:24px;font-weight:700;margin:0}
+.top .sub{color:var(--abu);margin-top:2px}
+.ikon{width:36px;height:36px;border-radius:10px;border:1px solid var(--garis);background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:inherit}
+.ikon:hover{border-color:#c9d2e3;background:#f8faff}
+.menu-btn{display:none}
+.userbar{display:none;position:relative;align-items:center;gap:8px}
+.ava{width:36px;height:36px;border-radius:50%;background:var(--biru-muda);color:var(--biru);font-weight:700;font-size:12px;border:none;cursor:pointer;font-family:inherit}
+.user-menu{display:none;position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--garis);border-radius:12px;box-shadow:0 12px 30px rgba(20,30,60,.12);min-width:220px;padding:8px;z-index:30}
+.user-menu.open{display:block}
+.user-menu #userInfo{display:block;padding:8px 10px 10px;font-weight:600;border-bottom:1px solid var(--garis);margin-bottom:6px;font-size:13px}
+.user-menu button{display:flex;gap:8px;align-items:center;width:100%;border:none;background:none;padding:9px 10px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.user-menu button:hover{background:var(--latar)}
+.user-menu #btnKeluar{color:var(--merah)}
+.status{min-height:1.2em;margin:-8px 0 10px;color:var(--biru);font-weight:500;font-size:12.5px}
+.status.error{color:var(--merah)}
+.panel{background:#fff;border:1px solid var(--garis);border-radius:16px;padding:20px}
+.hal{display:none}.hal.on{display:block}
+.tabs{display:flex;gap:22px;flex-wrap:wrap;border-bottom:1px solid var(--garis);margin-bottom:14px}
+.tab{border:none;background:none;font:inherit;color:#9aa2b3;font-weight:500;padding:0 0 9px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--biru)}
+.tab .jml{font-size:11px;background:var(--latar);border-radius:999px;padding:1px 7px;margin-left:4px;color:var(--abu)}
+.tab.merah .jml{background:#fde8e6;color:var(--merah)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #d6dbe5;border-radius:9px;padding:8px 11px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--biru);box-shadow:0 0 0 3px rgba(26,86,219,.15)}
+.cari{flex:1;min-width:220px;position:relative}
+.cari .ti{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#9aa2b3}
+.cari input{width:100%;padding-left:34px}
+textarea{width:100%;min-height:70px;resize:vertical}
+button{font:inherit;cursor:pointer;border-radius:9px;padding:8px 14px;border:1px solid #d6dbe5;background:#fff;color:var(--ink);font-weight:500}
+button:hover{background:#f6f8fc}
+button.primary{background:var(--biru);border-color:var(--biru);color:#fff;font-weight:600}
+button.primary:hover{background:var(--biru-tua)}
+button.danger{color:var(--merah);border-color:#f1c4c1}
+button.small{padding:5px 10px;font-size:12px}
+button:disabled{opacity:.55;cursor:wait}
+table.reg{width:100%;border-collapse:separate;border-spacing:0 7px;table-layout:fixed}
+.reg th{font-size:11.5px;font-weight:600;color:var(--abu);text-align:left;padding:9px 12px;background:#f6f7fa}
+.reg th:first-child{border-radius:9px 0 0 9px}.reg th:last-child{border-radius:0 9px 9px 0}
+.reg td{background:#fff;border-top:1px solid var(--garis);border-bottom:1px solid var(--garis);padding:11px 12px;vertical-align:top;word-break:break-word}
+.reg td:first-child{border-left:1px solid var(--garis);border-radius:10px 0 0 10px;font-weight:600;color:var(--abu)}
+.reg td:last-child{border-right:1px solid var(--garis);border-radius:0 10px 10px 0}
+.reg tr:hover td{background:#f5f8ff;border-color:#cfdcfa}
+.surat{font-weight:600}
+.kecil{font-size:12px;color:var(--abu)}
+.uraian{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.berkas{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.berkas a{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;background:var(--biru-muda);border-radius:6px;padding:2px 7px}
+.berkas a:hover{text-decoration:none;background:#dbe7ff}
+details.tim summary{cursor:pointer;color:var(--biru);font-weight:500;list-style:none;font-size:12.5px}
+details.tim summary::-webkit-details-marker{display:none}
+details.tim div{margin-top:6px;font-size:12px;line-height:1.5}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.st i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.st.proses{color:var(--kuning)}.st.proses i{background:#e0a100}
+.st.selesai{color:var(--hijau)}.st.selesai i{background:#22a05a}
+.badge{display:inline-block;white-space:nowrap;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--latar);color:#3b4252}
+.badge.tunda{background:#fff4d6;color:#7a5200;margin-top:5px;font-weight:500}
+.badge.tunda.merah{background:#fde8e6;color:#8a1c12}
+.aksi{display:flex;gap:6px;justify-content:flex-end}
+.aksi .ikon{width:32px;height:32px;border-radius:8px;background:#f4f6fa;border-color:transparent}
+.aksi .ikon:hover{background:var(--biru);color:#fff}
+.empty{text-align:center;color:var(--abu);padding:30px}
+.pager{display:flex;justify-content:space-between;align-items:center;color:var(--abu);margin-top:6px;flex-wrap:wrap;gap:8px}
+.pager .hlm{display:flex;gap:4px;align-items:center}
+.pager button{min-width:32px;height:32px;padding:0 8px;border-color:transparent;background:none;color:var(--abu)}
+.pager button.on{color:var(--biru);font-weight:700;background:var(--biru-muda)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:16px 18px}
+.stat .n{font-size:26px;font-weight:700}
+.stat .l{color:var(--abu);font-size:12px;font-weight:500;margin-top:2px}
+.stat.klik{cursor:pointer;border-left:4px solid var(--merah)}
+.stat.klik .n{color:var(--merah)}
+.stat.klik:hover{background:#fff7f6}
+#detailBox{background:#fff;border:1px solid var(--garis);border-radius:16px;padding:18px 20px}
+.detail-tabs{display:flex;gap:22px;border-bottom:1px solid var(--garis);flex-wrap:wrap}
+.detail-tabs button{border:none;background:none;padding:0 0 9px;border-radius:0;color:#9aa2b3;border-bottom:2px solid transparent;margin-bottom:-1px}
+.detail-tabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--biru)}
+.beban-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px 30px;margin-top:14px}
+.beban-item{display:grid;grid-template-columns:1fr 110px 30px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f0f2f6}
 .beban-nama{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.beban-bar{height:8px;border-radius:999px;background:rgba(20,22,40,.08);overflow:hidden}
-.beban-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,rgba(110,231,208,.9),rgba(150,140,250,.9))}
-.beban-angka{text-align:right;font-weight:600}
-.beban-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.beban-head .beban-judul{margin-bottom:0}
-.tl{max-height:360px;overflow:auto;padding-right:4px}
-.tl-item{display:grid;grid-template-columns:110px 16px 1fr;gap:10px;align-items:start;padding:8px 0}
-.tl-tgl{font-size:12px;color:#5b6470;text-align:right;padding-top:2px}
-.tl-dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,rgba(110,231,208,1),rgba(150,140,250,1));border:2px solid #fff;box-shadow:0 2px 6px rgba(20,22,40,.2);margin-top:3px;justify-self:center}
+.beban-bar{height:6px;border-radius:999px;background:#eef1f6;overflow:hidden}
+.beban-bar span{display:block;height:100%;background:var(--biru);border-radius:999px}
+.beban-angka{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.tl{margin-top:14px;max-height:520px;overflow:auto}
+.tl-item{display:grid;grid-template-columns:100px 14px 1fr;gap:12px;padding:6px 0}
+.tl-tgl{font-size:12px;color:var(--abu);text-align:right;padding-top:2px;white-space:nowrap}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--biru);margin-top:5px;box-shadow:0 0 0 3px var(--biru-muda)}
 .tl-isi{font-size:13px}
-.detail-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0}
-.detail-tabs button.on{background:linear-gradient(135deg,rgba(110,231,208,.9),rgba(150,140,250,.9));font-weight:600}
-#detailBox{padding:14px 18px}
-#detailBox .beban-grid,#detailBox .tl,#detailBox .muted{margin-top:12px}
-
-/* ===== Panel detail (estetik) ===== */
-#detailBox{padding:16px 18px 18px;border-radius:26px}
-.detail-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 3px rgba(20,22,40,.08),0 1px 0 rgba(255,255,255,.6);max-width:100%;flex-wrap:wrap}
-.detail-tabs button{padding:7px 16px;font-size:13px;font-weight:500;color:#3b4350;background:transparent;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:none;border-radius:999px}
-.detail-tabs button:hover{background:rgba(255,255,255,.35);box-shadow:none;transform:none}
-.detail-tabs button.on{background:#fff;color:#14151a;font-weight:600;box-shadow:0 2px 10px rgba(20,22,40,.12),inset 0 1px 0 #fff}
-#detailBox .beban-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px 26px;margin-top:16px}
-#detailBox .beban-item{display:grid;grid-template-columns:1fr 96px 34px;align-items:center;gap:12px;font-size:13px;padding-bottom:10px;border-bottom:1px solid rgba(20,22,40,.06)}
-#detailBox .beban-nama{font-weight:500;color:#1d2530;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#detailBox .beban-bar{height:6px;border-radius:999px;background:rgba(20,22,40,.07);overflow:hidden}
-#detailBox .beban-bar span{background:linear-gradient(90deg,#6ee7d0,#a79cf9);box-shadow:0 0 8px rgba(120,200,230,.5)}
-#detailBox .beban-angka{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#1d2530}
-#detailBox .tl{margin-top:16px;max-height:340px;overflow:auto;padding-right:6px}
-#detailBox .tl-item{display:grid;grid-template-columns:96px 14px 1fr;gap:12px;align-items:start;padding:6px 0}
-#detailBox .tl-tgl{font-size:12px;color:#5b6470;text-align:right;padding-top:9px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#detailBox .tl-dot{width:11px;height:11px;border-radius:50%;margin-top:11px;justify-self:center;background:linear-gradient(135deg,#6ee7d0,#a79cf9);border:2px solid #fff;box-shadow:0 0 0 3px rgba(167,156,249,.18),0 2px 6px rgba(20,22,40,.2)}
-#detailBox .tl-isi{background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.85);border-radius:16px;padding:9px 13px;font-size:13px;line-height:1.45;box-shadow:0 4px 12px rgba(20,22,40,.06),inset 0 1px 0 #fff}
-#detailBox .tl-isi b{font-weight:700}
-#detailBox > .muted{margin-top:14px;font-size:13px}
-
-/* ===== Detail glassy ===== */
-#detailBox{background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,.14));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1.5px solid rgba(255,255,255,.85);box-shadow:0 18px 40px rgba(20,22,40,.12),inset 0 2px 0 rgba(255,255,255,.95),inset 0 -12px 22px rgba(255,255,255,.12)}
-.detail-tabs{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18));backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 8px 18px rgba(20,22,40,.10),inset 0 1.5px 0 #fff,inset 0 -2px 4px rgba(20,22,40,.05)}
-.detail-tabs button.on{background:linear-gradient(180deg,#ffffff,rgba(255,255,255,.75));box-shadow:0 6px 14px rgba(20,22,40,.14),inset 0 1.5px 0 #fff,inset 0 -2px 3px rgba(20,22,40,.06)}
-#detailBox .beban-item{border-bottom:1px solid rgba(255,255,255,.7)}
-#detailBox .beban-bar{background:rgba(255,255,255,.45);box-shadow:inset 0 1px 2px rgba(20,22,40,.12),0 1px 0 rgba(255,255,255,.8)}
-#detailBox .tl-isi{background:linear-gradient(160deg,rgba(255,255,255,.6),rgba(255,255,255,.2));backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 10px 22px rgba(20,22,40,.10),inset 0 1.5px 0 #fff,inset 0 -6px 12px rgba(255,255,255,.12)}
-
-
-/* ===== Tabel lebih ringkas, kolom Ubah selalu terlihat ===== */
-table{min-width:0;width:100%}
-th,td{padding:10px 10px}
-td:nth-child(7),td:nth-child(8),td:nth-child(10){max-width:240px;word-break:break-word}
-td:nth-child(5){min-width:150px}
-th:last-child,td:last-child{position:sticky;right:0;background:rgba(255,255,255,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:2;box-shadow:-6px 0 10px -6px rgba(20,22,40,.15)}
-th:last-child{z-index:3}
-
-/* ===== Samakan latar kolom Ubah dengan latar tabel ===== */
-th:last-child{background:rgba(255,255,255,.35)!important;backdrop-filter:blur(12px)}
-td:last-child{background:rgba(236,238,243,.92)!important;backdrop-filter:none;box-shadow:-6px 0 10px -6px rgba(20,22,40,.12)}
-
-/* ===== Uraian lebih lebar ===== */
-td:nth-child(6){min-width:300px;max-width:440px}
-
-/* ===== Tim pemeriksa lebih lebar ===== */
-td:nth-child(7){min-width:300px;max-width:440px}
-
-/* ===== Atur lebar kolom: LHP lebih lebar, Jenis ringkas, Bulan sedikit lebar ===== */
-td:nth-child(9){min-width:180px;max-width:260px}
-td:nth-child(10),th:nth-child(10){white-space:nowrap}
-th:nth-child(3),td:nth-child(3){white-space:nowrap;width:1%}
-th:nth-child(4),td:nth-child(4){min-width:90px;white-space:nowrap}
-
-/* ===== Menu garis tiga ===== */
-.hero{position:relative;padding-left:70px!important}
-.menu-btn{position:absolute;left:18px;top:22px;width:40px;height:40px;padding:0;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;z-index:5}
-.menu-btn span{display:block;width:18px;height:2px;border-radius:2px;background:#1d2530}
-.drawer-ov{position:fixed;inset:0;background:rgba(20,22,40,.15);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
-.drawer-ov.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:270px;border-radius:26px;padding:20px 16px;z-index:50;transform:translateX(-115%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:8px;background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.35))!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important}
-.drawer.open{transform:translateX(0)}
-.drawer-head{font-weight:700;font-size:16px;margin:4px 6px 10px}
-.drawer-item{width:100%;text-align:left;border-radius:16px;padding:12px 16px;font-size:14px;font-weight:500;box-shadow:0 4px 12px rgba(20,22,40,.08),inset 0 1px 0 #fff}
-
-.lhp-tahun{margin-bottom:18px}
-.lhp-judul-tahun{font-size:18px;font-weight:700;margin-bottom:8px}
-.lhp-jenis{margin:0 0 12px 4px;padding-left:12px;border-left:2px solid rgba(255,255,255,.9)}
-.lhp-jenis-nama{margin-bottom:6px}
-.lhp-row{display:grid;grid-template-columns:200px 1fr;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.8);margin-bottom:6px;font-size:13px}
-.lhp-no{font-weight:700;font-variant-numeric:tabular-nums}
-@media (max-width:600px){.lhp-row{grid-template-columns:1fr}}
-
-.drawer{overflow:auto}
-.drawer-item.on{background:rgba(255,255,255,.85)}
-.lhp-list{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;margin:2px 0 8px}
-.lhp-row2{padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.8)}
-.lhp-no2{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
-
-/* ===== Tombol muat ulang berbentuk simbol ===== */
-#btnReload{width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
-
-/* ===== Baris LHP masih proses: satu warna per baris, kaca abu-abu ===== */
-tr.lhp-proses td{background:rgba(150,160,172,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-tr.lhp-proses td:last-child{background:rgba(196,202,210,.72)!important}
-tr.lhp-proses .badge{background:rgba(214,219,226,.75);border-color:rgba(255,255,255,.85)}
-.drawer-item#btnLhpProses{margin-bottom:6px;font-weight:600}
-
-
-
-
-/* ===== Tabel dirapetin: lebar mengikuti isi, tanpa ruang kosong ===== */
-table{width:auto!important;min-width:0!important}
-th,td{padding:8px 10px!important}
-.card{overflow:auto}
-
-/* ===== Kolom Status tidak terpotong ===== */
-th:nth-child(8),td:nth-child(8){min-width:90px;white-space:nowrap}
-
-/* ===== LHP tertunda ===== */
-tr .badge.tunda{background:rgba(251,191,36,.38);border-color:rgba(245,158,11,.7);color:#7c4a03;font-size:11px;margin-top:4px}
-tr .badge.tunda.merah{background:rgba(244,63,94,.28);border-color:rgba(225,29,72,.6);color:#9f1239}
-.stat.klik{cursor:pointer}
-.stat.klik.on{outline:2px solid rgba(225,29,72,.5)}
-
-/* ===== Login, bilah pengguna, kelola akun ===== */
-#loginOv{z-index:80;background:rgba(230,232,238,.94)}
-.userbar{display:none;position:absolute;right:20px;top:20px;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
-.userbar #userInfo{font-size:13px;font-weight:500;margin-right:4px}
-#sandiOv{z-index:70}
-#adminOv{z-index:60}
-.akun-row{display:grid;grid-template-columns:1fr 1.3fr 110px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(20,22,40,.07);font-size:13px}
-.akun-aksi{display:flex;gap:6px;flex-wrap:wrap}
-.modal h3{font-size:15px;margin:18px 0 8px;font-weight:600}
-@media (max-width:720px){
-  .userbar{position:static;margin-top:10px;justify-content:flex-start;max-width:none}
-  .akun-row{grid-template-columns:1fr 1fr}
+#lhpMenu{display:flex;flex-direction:column;gap:8px}
+.drawer-item{display:flex;justify-content:space-between;width:100%;text-align:left;padding:13px 16px;border-radius:12px;font-weight:600;background:#fff;border:1px solid var(--garis)}
+.drawer-item.on{border-color:var(--biru);color:var(--biru)}
+.lhp-list{display:flex;flex-direction:column;gap:6px;margin:0 0 6px 14px;padding-left:14px;border-left:2px solid var(--biru-muda)}
+.lhp-row2{padding:9px 12px;border-radius:10px;background:#fff;border:1px solid var(--garis)}
+.lhp-no2{font-weight:700;font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:680px;width:100%;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,.25)}
+.modal h2{font-size:19px;margin:0 0 16px;font-weight:700}
+.modal h3{font-size:15px;margin:18px 0 10px}
+#loginOv{background:var(--biru)}
+#loginOv .modal{max-width:380px}
+.login-brand{font-size:22px;font-weight:700;color:var(--biru)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.field label{font-size:12px;font-weight:600;color:#3b4252}
+.full{grid-column:1/-1}
+.roles{grid-template-columns:1fr}
+.field select{width:100%;min-width:0}
+.tim-add{display:flex;gap:8px}.tim-add select{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--biru-muda);color:#183b8c;border-radius:999px;padding:4px 6px 4px 12px;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.chip button{border:none;background:#fff;padding:0 6px;border-radius:999px;font-size:13px;line-height:1.4}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.confirm{display:none;background:#fff5f4;border:1px solid #f1c4c1;border-radius:10px;padding:10px 12px;margin-top:12px;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.confirm.show{display:flex}
+.drawer-ov{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;z-index:39}
+.drawer-ov.open{display:block}
+@media (max-width:900px){
+  .side{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform .25s}
+  .side.open{transform:none}
+  .menu-btn{display:inline-flex}
+  .main{padding:18px 14px 30px}
+  .reg thead{display:none}
+  .reg,.reg tbody,.reg tr,.reg td{display:block;width:100%}
+  .reg tr{background:#fff;border:1px solid var(--garis);border-radius:12px;margin-bottom:10px;padding:6px 0}
+  .reg td,.reg td:first-child,.reg td:last-child{border:none;border-radius:0;padding:5px 14px;background:none!important}
+  .aksi{justify-content:flex-start}
+  .reg td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--abu);margin-bottom:2px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;gap:18px}
+  .tab{white-space:nowrap}
+  .cari{min-width:100%}
 }
+@media (max-width:600px){.grid2{grid-template-columns:1fr}.tim-add{flex-direction:column}.top h1{font-size:20px}}
 </style>
 </head>
 <body>
-<button class="menu-btn" id="btnMenu" aria-label="Menu"><span></span><span></span><span></span></button>
 <div class="drawer-ov" id="drawerOv"></div>
-<aside class="drawer glass" id="drawer">
-  <div class="drawer-head">LHP</div>
-  <button class="drawer-item" id="btnLhpProses" onclick="toggleLhpProses()"></button>
-  <div id="lhpMenu" style="display:flex;flex-direction:column;gap:8px"></div>
-</aside>
-<div class="wrap">
-  <div class="hero"><h1>SIREXUS</h1><p class="sub" style="margin-bottom:4px">Sistem Register x Irbansus</p>
-  <p class="sub">Data penugasan pengawasan Inspektorat Aceh</p>
-  <div class="userbar" id="userBar">
-    <span id="userInfo"></span>
-    <button class="small" id="btnAkun" style="display:none">Kelola akun</button>
-    <button class="small" id="btnSandi">Ganti sandi</button>
-    <button class="small" id="btnKeluar">Keluar</button>
-  </div></div>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">SIREXUS<small>Sistem Register x Irbansus</small></div>
+    <button class="nav on" data-hal="register" onclick="tampilHal('register')"><i class="ti ti-list-details" aria-hidden="true"></i>Register</button>
+    <button class="nav" data-hal="statistik" onclick="tampilHal('statistik')"><i class="ti ti-chart-pie" aria-hidden="true"></i>Statistik</button>
+    <button class="nav" data-hal="lhp" onclick="tampilHal('lhp')"><i class="ti ti-file-certificate" aria-hidden="true"></i>Daftar LHP</button>
+    <button class="nav" id="btnAkun" style="display:none"><i class="ti ti-user-cog" aria-hidden="true"></i>Kelola akun</button>
+    <div class="side-foot">Inspektorat Aceh<br>Inspektur Pembantu Khusus</div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <button class="ikon menu-btn" id="btnMenu" aria-label="Menu"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+      <div style="flex:1;min-width:0"><h1 id="judulHal">Register kegiatan</h1><div class="sub" id="subHal"></div></div>
+      <button class="ikon" id="btnReload" title="Muat ulang data" aria-label="Muat ulang data"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+      <div class="userbar" id="userBar">
+        <button class="ava" id="btnAva" aria-label="Menu pengguna"></button>
+        <div class="user-menu" id="userMenu">
+          <span id="userInfo"></span>
+          <button id="btnSandi"><i class="ti ti-key" aria-hidden="true"></i>Ganti kata sandi</button>
+          <button id="btnKeluar"><i class="ti ti-logout" aria-hidden="true"></i>Keluar</button>
+        </div>
+      </div>
+    </div>
+    <div class="status" id="status"></div>
 
-  <div class="stats" id="stats"></div>
-  <div class="glass" id="detailBox" style="border-radius:24px"></div>
-  <div class="status" id="status"></div>
+    <section class="hal on" id="hal-register">
+      <div class="tabs" id="tabs"></div>
+      <div class="toolbar">
+        <div class="cari"><i class="ti ti-search" aria-hidden="true"></i><input type="search" id="search" placeholder="Cari uraian, nomor surat, nomor LHP, atau nama"></div>
+        <select id="fTahun"></select>
+        <select id="fJenis"></select>
+        <select id="fBulan"></select>
+        <button class="primary" id="btnAdd"><i class="ti ti-plus" aria-hidden="true"></i> Tambah</button>
+      </div>
+      <table class="reg">
+        <colgroup><col style="width:54px"><col style="width:96px"><col style="width:170px"><col><col style="width:120px"><col style="width:130px"><col style="width:150px"><col style="width:120px"></colgroup>
+        <thead><tr><th>No</th><th>Jenis</th><th>Surat tugas</th><th>Uraian kegiatan</th><th>Tim</th><th>Status</th><th>LHP</th><th style="text-align:right">Aksi</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="pager" id="pager"></div>
+    </section>
 
-  <div class="toolbar">
-    <input type="search" id="search" placeholder="Cari uraian, nomor surat, atau nomor LHP...">
-    <select id="fTahun"></select>
-    <select id="fJenis"></select>
-    <select id="fBulan"></select>
-    <button class="primary" id="btnAdd">+ Tambah</button>
-    <button id="btnReload" title="Muat ulang" aria-label="Muat ulang">↻</button>
-  </div>
+    <section class="hal" id="hal-statistik">
+      <div class="stats" id="stats"></div>
+      <div id="detailBox"></div>
+    </section>
 
-  <div class="card glass">
-    <table>
-      <thead>
-        <tr>
-          <th>No</th><th>Sumber</th><th>Jenis</th><th>Tanggal ST</th>
-          <th>Nomor Surat Tugas</th><th>Uraian Kegiatan</th><th>Tim Pemeriksa</th>
-          <th>Status</th><th>Nomor LHP</th><th>Tanggal LHP</th><th></th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
-  </div>
+    <section class="hal" id="hal-lhp">
+      <div id="lhpMenu"></div>
+    </section>
+  </main>
 </div>
 
 <div class="overlay open" id="loginOv">
   <div class="modal" style="max-width:380px">
-    <h2>Masuk ke SIREXUS</h2>
+    <div class="login-brand">SIREXUS</div>
+    <div class="muted" style="margin:2px 0 18px">Register Irbansus · Inspektorat Aceh</div>
     <div class="field"><label>Username</label><input type="text" id="lgUser" autocomplete="username" autocapitalize="none"></div>
     <div class="field"><label>Kata sandi</label><input type="password" id="lgPass" autocomplete="current-password"></div>
     <div id="lgErr" class="status error"></div>
@@ -675,36 +640,47 @@ function renderFilters(){
   sb.innerHTML = `<option value="">Semua bulan</option>` + BULAN.map((b,i) => `<option value="${i+1}">${b}</option>`).join("");
   sb.value = cb;
 }
+const PER_HALAMAN = 20;
+let halaman = 1;
 function renderTable(){
-  const q = $("search").value.trim().toLowerCase();
-  const j = $("fJenis").value;
-  const b = $("fBulan").value;
-  const rows = data.filter(x => {
-    if(j && x.jenis !== j) return false;
-    if(lhpProses && x.lhp) return false;
-    if(tundaOnly && hariTunda(x) <= 0) return false;
-    const th = $("fTahun").value;
-    if(th && (x.mulai||"").slice(0,4) !== th) return false;
-    if(b && x.mulai && (+x.mulai.split("-")[1]) !== +b) return false;
-    if(q && ![x.uraian,x.surat,x.lhp,x.sumber,x.jenis,x.tim].join(" ").toLowerCase().includes(q)) return false;
-    return true;
-  });
-  $("tbody").innerHTML = rows.length ? rows.map(x => `
-    <tr class="${x.lhp ? "" : "lhp-proses"}">
+  const rows = dataTerfilter();
+  const jmlHal = Math.max(1, Math.ceil(rows.length / PER_HALAMAN));
+  if(halaman > jmlHal) halaman = jmlHal;
+  const awal = (halaman - 1) * PER_HALAMAN;
+  const tampil = rows.slice(awal, awal + PER_HALAMAN);
+  $("tbody").innerHTML = tampil.length ? tampil.map(x => {
+    const t = parseTimStr(x.tim);
+    const jmlTim = [t.pj, t.ppj, t.dalnis, t.kt, t.ahli].filter(Boolean).length + t.anggota.length;
+    const tunda = hariTunda(x);
+    const selesai = x.status === "Selesai";
+    return `<tr>
       <td>${esc(x.no) || "-"}</td>
-      <td>${esc(x.sumber) || "-"}</td>
-      <td><span class="badge ${esc(x.jenis)}">${esc(x.jenis) || "-"}</span></td>
-      <td>${fmt(x.tglSurat)}</td>
-      <td>${esc(x.surat) || "-"}${x.link ? `<div><a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat PDF</a></div>` : ""}${x.sppd ? `<div><a href="${esc(x.sppd)}" target="_blank" rel="noopener">Lihat SPPD</a></div>` : ""}</td>
-      <td>${esc(x.uraian) || "-"}</td>
-      <td>${timHtml(x.tim)}</td>
-      <td>${esc(x.status || "Proses")}${hariTunda(x) > 0 ? `<div><span class="badge tunda${BATAS_LHP_HARI && hariTunda(x) > BATAS_LHP_HARI ? " merah" : ""}">LHP tertunda ${hariTunda(x)} hari</span></div>` : ""}</td>
-      <td>${esc(x.lhp) || '<span class="muted">-</span>'}</td>
-      <td>${fmt(x.tglLhp)}</td>
-      <td>${bolehTulis() ? `<button class="small" onclick="openForm(${x.row})">Ubah</button> <button class="small" onclick="buatSppd(${x.row})">SPPD</button>` : ""}</td>
-    </tr>`).join("")
-    : `<tr><td colspan="11" class="empty">Tidak ada data yang cocok.</td></tr>`;
+      <td><span class="badge">${esc(x.jenis) || "-"}</span>${x.sumber ? `<div class="kecil" style="margin-top:5px">${esc(x.sumber)}</div>` : ""}</td>
+      <td><div class="surat">${esc(x.surat) || "-"}</div><div class="kecil">${fmt(x.tglSurat)}</div>
+        <div class="berkas">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" title="Lihat PDF surat tugas"><i class="ti ti-file-type-pdf" aria-hidden="true"></i>ST</a>` : ""}${x.sppd ? `<a href="${esc(x.sppd)}" target="_blank" rel="noopener" title="Lihat SPPD"><i class="ti ti-table" aria-hidden="true"></i>SPPD</a>` : ""}</div></td>
+      <td><div class="uraian" title="${esc(x.uraian)}">${esc(x.uraian) || "-"}</div><div class="kecil" style="margin-top:4px">${fmt(x.mulai)} s.d. ${fmt(x.selesai)}</div></td>
+      <td data-l="Tim">${jmlTim ? `<details class="tim"><summary>${jmlTim} orang <i class="ti ti-chevron-down" aria-hidden="true" style="font-size:13px"></i></summary><div>${timHtml(x.tim)}</div></details>` : '<span class="muted">-</span>'}</td>
+      <td data-l="Status"><span class="st ${selesai ? "selesai" : "proses"}"><i></i>${esc(x.status || "Proses")}</span>${tunda > 0 ? `<div><span class="badge tunda${BATAS_LHP_HARI && tunda > BATAS_LHP_HARI ? " merah" : ""}">Tertunda ${tunda} hari</span></div>` : ""}</td>
+      <td data-l="LHP">${x.lhp ? `<div style="font-weight:500">${esc(x.lhp)}</div><div class="kecil">${fmt(x.tglLhp)}</div>` : '<span class="muted">Belum ada</span>'}</td>
+      <td><div class="aksi">${bolehTulis() ? `<button class="ikon" title="Ubah kegiatan" aria-label="Ubah kegiatan" onclick="openForm(${x.row})"><i class="ti ti-pencil" aria-hidden="true"></i></button><button class="ikon" title="Buat SPPD" aria-label="Buat SPPD" onclick="buatSppd(${x.row})"><i class="ti ti-file-text" aria-hidden="true"></i></button>` : ""}</div></td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="8" class="empty">Tidak ada data yang cocok.</td></tr>`;
+  renderPager(rows.length, jmlHal);
 }
+function renderPager(total, jmlHal){
+  if(!total){ $("pager").innerHTML = ""; return; }
+  const dari = (halaman - 1) * PER_HALAMAN + 1, sampai = Math.min(total, halaman * PER_HALAMAN);
+  const no = [];
+  for(let i = 1; i <= jmlHal; i++){
+    if(i === 1 || i === jmlHal || Math.abs(i - halaman) <= 1) no.push(i);
+    else if(no[no.length - 1] !== "…") no.push("…");
+  }
+  $("pager").innerHTML = `<span>Menampilkan ${dari}–${sampai} dari ${total}</span><div class="hlm">
+    <button aria-label="Sebelumnya" onclick="keHalaman(${halaman - 1})" ${halaman <= 1 ? "disabled" : ""}><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+    ${no.map(i => i === "…" ? `<span>…</span>` : `<button class="${i === halaman ? "on" : ""}" onclick="keHalaman(${i})">${i}</button>`).join("")}
+    <button aria-label="Berikutnya" onclick="keHalaman(${halaman + 1})" ${halaman >= jmlHal ? "disabled" : ""}><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>`;
+}
+function keHalaman(n){ halaman = n; renderTable(); window.scrollTo({top: 0, behavior: "smooth"}); }
 function dataTerfilter(){
   const q = $("search").value.trim().toLowerCase();
   const j = $("fJenis").value;
@@ -712,8 +688,10 @@ function dataTerfilter(){
   const th = $("fTahun").value;
   return data.filter(x => {
     if(j && x.jenis !== j) return false;
-    if(lhpProses && x.lhp) return false;
-    if(tundaOnly && hariTunda(x) <= 0) return false;
+    if(tabStatus === "proses" && x.status === "Selesai") return false;
+    if(tabStatus === "selesai" && x.status !== "Selesai") return false;
+    if(tabStatus === "belumlhp" && x.lhp) return false;
+    if(tabStatus === "tunda" && hariTunda(x) <= 0) return false;
     if(th && (x.mulai||"").slice(0,4) !== th) return false;
     if(b && x.mulai && (+x.mulai.split("-")[1]) !== +b) return false;
     if(q && ![x.uraian,x.surat,x.lhp,x.sumber,x.jenis,x.tim].join(" ").toLowerCase().includes(q)) return false;
@@ -721,14 +699,16 @@ function dataTerfilter(){
   });
 }
 function renderFiltered(){
+  halaman = 1;
+  renderTabs();
   renderTable();
   renderBeban();
   renderJenis();
   renderTimeline();
 }
-let detailOpen = "";
+let detailOpen = "beban";
 function bukaDetail(nama){
-  detailOpen = detailOpen === nama ? "" : nama;
+  detailOpen = nama;
   renderDetail();
 }
 function cocokPegawai(nama){
@@ -791,7 +771,8 @@ function render(){
   renderFilters();
   renderTable();
   renderLhpMenu();
-  renderLhpBtn();
+  renderTabs();
+  perbaruiJudul();
 }
 
 // ===== Form =====
@@ -991,18 +972,19 @@ $("overlay").onclick = e => { if(e.target.id === "overlay") closeForm(); };
 ["search","fTahun","fJenis","fBulan"].forEach(id => $(id).addEventListener("input", renderFiltered));
 
 initTimEvents();
-let lhpProses = false;
-function toggleLhpProses(){
-  lhpProses = !lhpProses;
-  renderLhpBtn();
-  renderFiltered();
+let tabStatus = "semua";
+function renderTabs(){
+  const n = {
+    semua: data.length,
+    proses: data.filter(x => x.status !== "Selesai").length,
+    selesai: data.filter(x => x.status === "Selesai").length,
+    belumlhp: data.filter(x => !x.lhp).length,
+    tunda: data.filter(x => hariTunda(x) > 0).length
+  };
+  const t = [["semua","Semua"],["proses","Proses"],["selesai","Selesai"],["belumlhp","Belum ada LHP"],["tunda","LHP tertunda"]];
+  $("tabs").innerHTML = t.map(([k,l]) => `<button class="tab${tabStatus === k ? " on" : ""}${k === "tunda" && n.tunda ? " merah" : ""}" onclick="pilihTab('${k}')">${l}<span class="jml">${n[k]}</span></button>`).join("");
 }
-function renderLhpBtn(){
-  const n = data.filter(x => !x.lhp).length;
-  const b = $("btnLhpProses");
-  b.classList.toggle("on", lhpProses);
-  b.innerHTML = `<span>LHP masih proses</span> <span class="muted" style="float:right">${n}</span>`;
-}
+function pilihTab(k){ tabStatus = k; renderFiltered(); }
 // ===== Gabung ke LHP ST induk =====
 function isiGabung(){
   const kandidat = [...new Set(data.filter(d => d.lhp && !/^Gabung ST/i.test(d.lhp) && d.surat).map(d => d.surat))];
@@ -1041,15 +1023,31 @@ function renderLhpMenu(){
   }).join("");
 }
 
-// ===== Menu garis tiga =====
+// ===== Navigasi =====
+let halAktif = "register";
+const JUDUL_HAL = {register: "Register kegiatan", statistik: "Statistik", lhp: "Daftar LHP"};
+function tampilHal(h){
+  halAktif = h;
+  document.querySelectorAll(".hal").forEach(s => s.classList.toggle("on", s.id === "hal-" + h));
+  document.querySelectorAll(".nav[data-hal]").forEach(n => n.classList.toggle("on", n.dataset.hal === h));
+  perbaruiJudul();
+  bukaMenu(false);
+}
+function perbaruiJudul(){
+  $("judulHal").textContent = JUDUL_HAL[halAktif];
+  const nLhp = data.filter(x => x.lhp && !/^Gabung ST/i.test(x.lhp)).length;
+  $("subHal").textContent = halAktif === "lhp" ? nLhp + " LHP tercatat, dikelompokkan per jenis penugasan"
+    : halAktif === "statistik" ? "Ringkasan " + data.length + " kegiatan pengawasan"
+    : data.length + " kegiatan tercatat";
+}
 function bukaMenu(buka){
-  if(buka) renderLhpMenu();
-  $("drawer").classList.toggle("open", buka);
+  $("side").classList.toggle("open", buka);
   $("drawerOv").classList.toggle("open", buka);
 }
-
-$("btnMenu").onclick = () => bukaMenu(!$("drawer").classList.contains("open"));
+$("btnMenu").onclick = () => bukaMenu(!$("side").classList.contains("open"));
 $("drawerOv").onclick = () => bukaMenu(false);
+$("btnAva").onclick = e => { e.stopPropagation(); $("userMenu").classList.toggle("open"); };
+document.addEventListener("click", e => { if(!$("userBar").contains(e.target)) $("userMenu").classList.remove("open"); });
 
 // ===== LHP tertunda: masa pemeriksaan sudah lewat tetapi LHP belum terbit =====
 let tundaOnly = false;
@@ -1061,8 +1059,8 @@ function hariTunda(x){
   return n > 0 ? n : 0;
 }
 function toggleTunda(){
-  tundaOnly = !tundaOnly;
-  renderStats();
+  tabStatus = "tunda";
+  tampilHal("register");
   renderFiltered();
 }
 
@@ -1076,7 +1074,10 @@ function tampilLogin(pesan){
   setTimeout(() => $("lgUser").focus(), 50);
 }
 function terapkanPeran(){
-  $("userInfo").textContent = `${sesi.user.nama || sesi.user.username} · ${LABEL_PERAN[sesi.user.peran] || sesi.user.peran}`;
+  const namaU = sesi.user.nama || sesi.user.username;
+  $("userInfo").textContent = `${namaU} · ${LABEL_PERAN[sesi.user.peran] || sesi.user.peran}`;
+  $("btnAva").textContent = namaU.split(/\s+/).map(s => s[0] || "").join("").slice(0, 2).toUpperCase();
+  $("btnAva").title = namaU;
   $("btnAdd").style.display = bolehTulis() ? "" : "none";
   $("btnAkun").style.display = adalahAdmin() ? "" : "none";
   $("userBar").style.display = "flex";
