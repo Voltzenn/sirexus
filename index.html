@@ -28,6 +28,7 @@ a:hover{text-decoration:underline}
 .nav .ti{font-size:19px}
 .nav .jml{margin-left:auto;font-size:11px;background:rgba(255,255,255,.18);border-radius:999px;padding:1px 8px}
 .nav.on .jml{background:var(--biru-muda)}
+.versi{margin-top:8px;font-size:11px;color:#9fb8f5;font-variant-numeric:tabular-nums}
 .side-foot{margin-top:auto;padding:0 26px;font-size:11.5px;color:#b9ccff;line-height:1.5}
 .main{flex:1;min-width:0;padding:26px 30px 40px}
 .main>*{max-width:1480px;margin-left:auto;margin-right:auto}
@@ -200,7 +201,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
     <button class="nav" data-hal="statistik" onclick="tampilHal('statistik')"><i class="ti ti-chart-pie" aria-hidden="true"></i>Statistik</button>
     <button class="nav" data-hal="lhp" onclick="tampilHal('lhp')"><i class="ti ti-file-certificate" aria-hidden="true"></i>Daftar LHP</button>
     <button class="nav" id="btnAkun" style="display:none"><i class="ti ti-user-cog" aria-hidden="true"></i>Kelola akun</button>
-    <div class="side-foot">Inspektorat Aceh<br>Inspektur Pembantu Khusus</div>
+    <div class="side-foot">Inspektorat Aceh<br>Inspektur Pembantu Khusus<div class="versi" id="versi"></div></div>
   </aside>
   <main class="main">
     <div class="top">
@@ -345,6 +346,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
+const VERSI_APP = "9d";   // nomor update tampilan (index.html)
 const API_URL = "https://script.google.com/macros/s/AKfycbxUworxaKs1_WMI16oQi4dbr9CVDZWkZLvW0OlS1AeL6m6OVxg2vVm9WaccyOezfNZS/exec";
 // Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
 const BATAS_LHP_HARI = 0;
@@ -701,6 +703,8 @@ async function loadAll(){
     const res = await apiPost({action:"muat"});
     if(!res.ok) throw new Error(res.error || "Gagal memuat data");
     pegawai = res.pegawai;
+    dafNama = res.dafNama || dafNama;
+    tampilVersi(res.versi);
     terapkanData(res.data);
     setStatus(`Data dimuat: ${data.length} kegiatan`);
   }catch(e){
@@ -825,13 +829,79 @@ function cocokPegawai(nama){
   if(skor >= 2 || (skor === 1 && !seri)) return best;
   return nama;
 }
+// ===== Menyatukan ejaan nama (gelar berbeda, titik/koma berbeda) =====
+let dafNama = [];
+const GELAR = new Set(["ir","dr","drs","dra","prof","h","hj","st","se","sh","sm","mm","msi","ak","amd","amdak","skm","spd","sstp","sip","sos","ssos","skom","mh","mt","map","mak","msc","ca","cfra","cgcae","cisa","ciisa","crop","ccms","crmp","crmo","cafp","cpsp","ipm","asean","eng","cita","mkom","sp","mpd","ssi","sstp"]);
+function kunciNama(n){
+  const inti = String(n || "").split(",")[0].toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/)
+    .filter(t => t.length > 1 && !GELAR.has(t));
+  return inti;
+}
+// jarak edit sederhana untuk menangkap salah ketik kecil (Rahmat/Rahmad, Murthada/Murtadha)
+function jarak(a, b){
+  const d = Array.from({length: a.length + 1}, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for(let j = 1; j <= b.length; j++) d[0][j] = j;
+  for(let i = 1; i <= a.length; i++) for(let j = 1; j <= b.length; j++){
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    if(i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1);
+  }
+  return d[a.length][b.length];
+}
+function tokenMirip(a, b){
+  if(a === b) return true;
+  const n = Math.min(a.length, b.length);
+  return n >= 5 && jarak(a, b) <= (n >= 7 ? 2 : 1);
+}
+let _petaNama = null, _petaSumber = "";
+function cariNama(a, daftar){
+  if(!a.length) return null;
+  const sama = daftar.find(x => x.k.join(" ") === a.join(" "));
+  if(sama) return sama;
+  const cocokSemua = (kecil, besar) => kecil.every(t => besar.some(u => tokenMirip(t, u)));
+  let mirip = daftar.filter(x => {
+    const kecil = x.k.length <= a.length ? x.k : a, besar = x.k.length <= a.length ? a : x.k;
+    return cocokSemua(kecil, besar) && (kecil.length >= 2 || x.k.length === a.length || (a.length === 1 && a[0].length >= 6));
+  });
+  // beberapa ejaan yang menunjuk orang yang sama dihitung satu
+  mirip = mirip.filter((x, i) => mirip.findIndex(y => y.nama === x.nama) === i);
+  if(mirip.length > 1 && mirip.filter(x => x.irb).length === 1) mirip = mirip.filter(x => x.irb);
+  return mirip.length === 1 ? mirip[0] : null;
+}
+function namaBaku(n){
+  const sumber = pegawai.join("|") + "#" + dafNama.join("|");
+  if(sumber !== _petaSumber){
+    _petaSumber = sumber;
+    _petaNama = [];
+    // pegawai Irbansus jadi nama baku; ejaan lain di DAF PEG diarahkan ke nama baku itu bila mirip
+    pegawai.forEach(p => { const k = kunciNama(p); if(k.length && !cariNama(k, _petaNama)) _petaNama.push({k, nama: p, irb: true}); });
+    dafNama.forEach(p => {
+      const k = kunciNama(p);
+      if(!k.length) return;
+      const ada = cariNama(k, _petaNama);
+      _petaNama.push(ada ? {k, nama: ada.nama, irb: ada.irb} : {k, nama: p, irb: false});
+    });
+  }
+  const a = kunciNama(n);
+  if(!a.length) return {kunci: String(n).toLowerCase(), nama: n};
+  const hit = cariNama(a, _petaNama);
+  return hit ? {kunci: hit.nama, nama: hit.nama} : {kunci: a.join(" "), nama: n};
+}
+function tampilVersi(server){
+  const el = $("versi");
+  if(!el) return;
+  el.textContent = "v" + VERSI_APP + (server && server !== VERSI_APP ? " · server v" + server : "");
+  el.title = server && server !== VERSI_APP ? "Versi tampilan dan server berbeda. Pastikan Code.gs dan index.html dari update yang sama." : "Versi tampilan";
+}
 function isiBeban(){
   const hitung = {};
   dataTerfilter().forEach(x => {
     const t = parseTimStr(x.tim);
-    [t.dalnis, t.kt, ...t.anggota].filter(Boolean).map(cocokPegawai).forEach(n => { hitung[n] = (hitung[n]||0) + 1; });
+    // satu orang dihitung sekali per kegiatan, apa pun ejaan namanya
+    const sekali = new Map();
+    [t.dalnis, t.kt, t.ahli, ...t.anggota].filter(n => n && !/^tim\s+[ivx\d]+$/i.test(n.trim())).forEach(n => { const b = namaBaku(n); if(!sekali.has(b.kunci)) sekali.set(b.kunci, b.nama); });
+    sekali.forEach((nama, k) => { hitung[k] = hitung[k] || {nama, n: 0}; hitung[k].n++; });
   });
-  const urut = Object.entries(hitung).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0],"id"));
+  const urut = Object.values(hitung).map(x => [x.nama, x.n]).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0],"id"));
   const maks = urut.length ? urut[0][1] : 1;
   return urut.length
     ? `<div class="beban-grid">` + urut.map(([n,c]) => `<div class="beban-item"><div class="beban-nama" title="${esc(n)}">${esc(n)}</div><div class="beban-bar"><span style="width:${Math.round(c/maks*100)}%"></span></div><div class="beban-angka">${c}</div></div>`).join("") + `</div>`
@@ -1204,6 +1274,8 @@ function mulaiSesi(res){
   terapkanPeran();
   if(res && Array.isArray(res.data)){
     pegawai = res.pegawai || [];
+    dafNama = res.dafNama || [];
+    tampilVersi(res.versi);
     terapkanData(res.data);
     setStatus(`Data dimuat: ${data.length} kegiatan`);
   }else loadAll();
@@ -1301,6 +1373,7 @@ $("btnSandi").onclick = () => {
 $("btnSandiBatal").onclick = () => $("sandiOv").classList.remove("open");
 $("btnSandiSimpan").onclick = simpanSandi;
 
+tampilVersi();
 bacaSesi();
 if(sesi) mulaiSesi(); else tampilLogin("");
 </script>
