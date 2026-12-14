@@ -134,7 +134,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 .lhp-no2{font-weight:700;font-size:13px}
 .overlay{position:fixed;inset:0;background:rgba(15,23,42,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .overlay.open{display:flex}
-.modal{background:#fff;border-radius:16px;max-width:680px;width:100%;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,.25)}
+.modal{background:#fff;border-radius:16px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,.25)}
 .modal h2{font-size:19px;margin:0 0 16px;font-weight:700}
 .modal h3{font-size:15px;margin:18px 0 10px}
 #loginOv{flex-direction:column;gap:26px;background:
@@ -160,6 +160,15 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 .chip{background:var(--biru-muda);color:#183b8c;border-radius:999px;padding:4px 6px 4px 12px;font-size:12.5px;display:flex;align-items:center;gap:6px}
 .chip button{border:none;background:#fff;padding:0 6px;border-radius:999px;font-size:13px;line-height:1.4}
 .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.per-row{display:grid;grid-template-columns:22px minmax(0,1fr) 132px 132px 62px 78px 32px;gap:6px;align-items:center;margin-bottom:6px}
+.per-row .hd{font-size:11px;font-weight:600;color:var(--abu)}
+.per-tag{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px;text-align:center}
+.per-tag.dk{background:#e3f4e8;color:#1c5a33}.per-tag.lk{background:#fff4d6;color:#7a5200}
+.jad-blok{border:1px solid var(--garis);border-radius:10px;padding:10px 12px;margin-top:8px}
+.jad-blok h4{margin:0 0 6px;font-size:12.5px}
+.jad-row{display:grid;grid-template-columns:22px minmax(0,1fr) 130px 130px 64px;gap:6px;align-items:center;margin:4px 0;font-size:12px}
+.jad-row.mati span{color:#a3abb9;text-decoration:line-through}
+@media (max-width:600px){.per-row{grid-template-columns:1fr 1fr}.per-row .hd{display:none}.jad-row{grid-template-columns:22px 1fr}.jad-row input[type=date],.jad-row input[type=number]{grid-column:2}}
 .confirm{display:none;background:#fff5f4;border:1px solid #f1c4c1;border-radius:10px;padding:10px 12px;margin-top:12px;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
 .confirm.show{display:flex}
 .drawer-ov{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;z-index:39}
@@ -291,10 +300,9 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
       <div class="field"><label>Masa pemeriksaan selesai *</label><input type="date" id="selesai"></div>
       <div class="field full"><label>Uraian kegiatan</label><textarea id="uraian"></textarea></div>
       <div class="field full"><label style="font-weight:600">Perjalanan dinas (untuk SPPD otomatis)</label></div>
-      <div class="field"><label>Tempat tujuan (Banda Aceh = dalam kota)</label><input type="text" id="tujuan" placeholder="wajib diisi, mis. Pidie atau Banda Aceh"></div>
       <div class="field"><label>Alat angkutan</label><input type="text" id="angkut" list="dlAngkut"><datalist id="dlAngkut"><option>Mobil Dinas</option><option>Kendaraan Dinas dan Kapal Laut</option><option>Pesawat Udara</option><option>Bus Umum</option><option>Kapal Laut</option></datalist></div>
       <div class="field"><label>Pejabat pemberi perintah</label><input type="text" id="pemberi" list="dlPemberi"><datalist id="dlPemberi"><option>Inspektur Aceh</option><option>Plh. Inspektur Aceh</option><option>Plt. Inspektur Aceh</option></datalist></div>
-      <div class="field"><label>Lama perjalanan (hari)</label><input type="number" id="lama" min="1" max="365" placeholder="sesuai surat tugas"></div>
+      <div class="field full"><div id="perjalananBox"></div></div>
       <div class="field full"><div id="jadwalBox"></div></div>
       <div class="field full"><label>Tim pemeriksa</label>
         <div class="grid2 roles">
@@ -427,33 +435,87 @@ const ROLE_OPTS = {
   ppj: ["Hamam, SE, CGCAE, CROP, CIISA"]
 };
 let tim = {pj:"", ppj:"", dalnis:"", kt:"", ahli:"", anggota:[]};
-let jadwal = {}; // {nama: {b, k, l}} hanya untuk orang yang harinya berbeda dari kegiatan
+let catatanHari = [];
+let jadwal = {};      // {nama: {"0": {b,k,l,x}, "1": {...}}}; x = tidak ikut perjalanan itu
+let perjalanan = [];  // [{t: tujuan, b: berangkat, k: kembali, l: hari}]
+const DALAM_KOTA = ["banda aceh", "aceh besar"];
+function dalamKota(t){
+  const tempat = String(t || "").split(/,|;|\bdan\b/i)
+    .map(x => x.toLowerCase().replace(/\b(kota|kabupaten|kab\.?)\b/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
+  return !tempat.length || tempat.every(x => DALAM_KOTA.includes(x));
+}
+const HURUF = "abcdefghij";
 function daftarOrangTim(){
   return ["pj","ppj","dalnis","kt","ahli"].map(r => tim[r]).filter(Boolean).concat(tim.anggota);
+}
+function jsq(s){ return JSON.stringify(s).replace(/"/g, "&quot;"); }
+function renderPerjalanan(){
+  const box = $("perjalananBox");
+  if(!box) return;
+  box.innerHTML = `<div class="per-row"><span></span><span class="hd">Tempat tujuan (Banda Aceh dan Aceh Besar = dalam kota)</span><span class="hd">Berangkat</span><span class="hd">Kembali</span><span class="hd">Hari</span><span></span><span></span></div>` +
+    perjalanan.map((p, i) => `<div class="per-row">
+      <b>${HURUF[i]}.</b>
+      <input type="text" value="${esc(p.t || "")}" placeholder="mis. Banda Aceh, Aceh Besar" oninput="setPer(${i},'t',this.value,true)">
+      <input type="date" value="${esc(p.b || "")}" onchange="setPer(${i},'b',this.value)">
+      <input type="date" value="${esc(p.k || "")}" onchange="setPer(${i},'k',this.value)">
+      <input type="number" min="1" max="365" value="${esc(p.l || "")}" placeholder="hari" onchange="setPer(${i},'l',this.value)">
+      <span class="per-tag ${dalamKota(p.t) ? "dk" : "lk"}" id="tag${i}">${dalamKota(p.t) ? "Dalam kota" : "Luar kota"}</span>
+      <button type="button" class="ikon" style="width:32px;height:32px" title="Hapus perjalanan" aria-label="Hapus perjalanan" onclick="hapusPer(${i})"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>`).join("") +
+    `<button type="button" class="small" onclick="tambahPer()"><i class="ti ti-plus" aria-hidden="true"></i> Tambah perjalanan</button>
+     <span class="muted" style="font-size:11.5px;margin-left:8px">Satu baris per periode di surat tugas (a, b, dan seterusnya).</span>`;
+}
+function setPer(i, f, v, ringan){
+  perjalanan[i][f] = f === "l" ? (Number(v) || "") : v;
+  if(f === "t"){
+    const tg = $("tag" + i), dk = dalamKota(v);
+    if(tg){ tg.className = "per-tag " + (dk ? "dk" : "lk"); tg.textContent = dk ? "Dalam kota" : "Luar kota"; }
+  }
+  if(!ringan) renderJadwal(); else clearTimeout(setPer._t), setPer._t = setTimeout(renderJadwal, 400);
+}
+function tambahPer(){
+  const akhir = perjalanan[perjalanan.length - 1];
+  perjalanan.push({t: "", b: akhir ? akhir.k : $("mulai").value, k: $("selesai").value, l: ""});
+  renderPerjalanan(); renderJadwal();
+}
+function hapusPer(i){
+  perjalanan.splice(i, 1);
+  // geser data per orang untuk perjalanan setelahnya
+  Object.keys(jadwal).forEach(n => {
+    const lama = jadwal[n], baru = {};
+    Object.keys(lama).forEach(k => { const x = Number(k); if(x < i) baru[x] = lama[k]; else if(x > i) baru[x - 1] = lama[k]; });
+    jadwal[n] = baru;
+  });
+  renderPerjalanan(); renderJadwal();
 }
 function renderJadwal(){
   const box = $("jadwalBox");
   if(!box) return;
   const orang = daftarOrangTim();
-  if(!orang.length){ box.innerHTML = ""; return; }
-  box.innerHTML = `<details><summary class="muted" style="cursor:pointer">Hari berbeda per orang (opsional, kosongkan jika sama dengan masa pemeriksaan)</summary>` +
-    orang.map(n => { const j = jadwal[n] || {}; const k = esc(n);
-      return `<div style="display:grid;grid-template-columns:2fr 1fr 1fr 70px;gap:6px;margin:6px 0;align-items:center">
-        <span style="font-size:12px">${k}</span>
-        <input type="date" value="${esc(j.b || "")}" onchange="setJadwal(${JSON.stringify(n).replace(/"/g,"&quot;")},'b',this.value)">
-        <input type="date" value="${esc(j.k || "")}" onchange="setJadwal(${JSON.stringify(n).replace(/"/g,"&quot;")},'k',this.value)">
-        <input type="number" min="1" max="365" placeholder="hari" value="${esc(j.l || "")}" onchange="setJadwal(${JSON.stringify(n).replace(/"/g,"&quot;")},'l',this.value)">
-      </div>`; }).join("") +
-    `<div class="muted" style="font-size:11px">Kolom: nama, berangkat, kembali, lama (hari).</div></details>`;
+  if(!orang.length || !perjalanan.length){ box.innerHTML = ""; return; }
+  const ada = Object.keys(jadwal).some(n => Object.keys(jadwal[n] || {}).length);
+  box.innerHTML = `<details${ada ? " open" : ""}><summary class="muted" style="cursor:pointer">Hari dan keikutsertaan per orang (kosongkan jika sama dengan perjalanannya)</summary>` +
+    perjalanan.map((p, i) => `<div class="jad-blok"><h4>${HURUF[i]}. ${esc(p.t || "(tujuan belum diisi)")} · ${dalamKota(p.t) ? "dalam kota" : "luar kota"} · ${p.l || "?"} hari</h4>` +
+      orang.map(n => { const j = (jadwal[n] || {})[i] || {};
+        return `<div class="jad-row${j.x ? " mati" : ""}">
+          <input type="checkbox" ${j.x ? "" : "checked"} title="Ikut perjalanan ini" onchange="setJadwal(${jsq(n)},${i},'x',this.checked ? 0 : 1)">
+          <span>${esc(n)}</span>
+          <input type="date" value="${esc(j.b || "")}" title="Berangkat" onchange="setJadwal(${jsq(n)},${i},'b',this.value)">
+          <input type="date" value="${esc(j.k || "")}" title="Kembali" onchange="setJadwal(${jsq(n)},${i},'k',this.value)">
+          <input type="number" min="1" max="365" placeholder="hari" value="${esc(j.l || "")}" onchange="setJadwal(${jsq(n)},${i},'l',this.value)">
+        </div>`; }).join("") + `</div>`).join("") +
+    `<div class="muted" style="font-size:11px;margin-top:6px">Hapus centang jika orang itu tidak ikut perjalanan tersebut.</div></details>`;
 }
-function setJadwal(nama, f, v){
+function setJadwal(nama, i, f, v){
   jadwal[nama] = jadwal[nama] || {};
-  jadwal[nama][f] = v;
-  if(!jadwal[nama].b && !jadwal[nama].k && !jadwal[nama].l) delete jadwal[nama];
+  const j = jadwal[nama][i] = jadwal[nama][i] || {};
+  j[f] = v;
+  if(!j.b && !j.k && !j.l && !j.x) delete jadwal[nama][i];
+  if(f === "x") renderJadwal();
 }
 function jadwalUntukSimpan(){
   const ada = new Set(daftarOrangTim()), out = {};
-  Object.keys(jadwal).forEach(n => { if(ada.has(n)) out[n] = jadwal[n]; });
+  Object.keys(jadwal).forEach(n => { if(ada.has(n) && Object.keys(jadwal[n] || {}).length) out[n] = jadwal[n]; });
   return out;
 }
 
@@ -491,6 +553,7 @@ function manualRow(role){
     <button type="button" onclick="cancelManual('${role}')">Batal</button></div>`;
 }
 function renderTimUI(){
+  renderPerjalanan();
   renderJadwal();
   fillRole("tPJ", "pj");
   fillRole("tPPJ", "ppj");
@@ -830,11 +893,15 @@ function openForm(row){
   $("surat").value = x.surat || "";
   $("tglSurat").value = x.tglSurat || "";
   $("uraian").value = x.uraian || "";
-  $("tujuan").value = x.tujuan || "";
+  perjalanan = (x.perjalanan && x.perjalanan.length) ? JSON.parse(JSON.stringify(x.perjalanan))
+    : (x.tujuan || x.mulai ? [{t: x.tujuan || "", b: x.mulai || "", k: x.selesai || "", l: x.lama || ""}] : [{t: "", b: "", k: "", l: ""}]);
   $("angkut").value = x.angkut || "Mobil Dinas";
   $("pemberi").value = x.pemberi || "Inspektur Aceh";
-  $("lama").value = x.lama || "";
-  jadwal = JSON.parse(JSON.stringify(x.jadwal || {}));
+  jadwal = {};
+  Object.keys(x.jadwal || {}).forEach(n => {   // format lama {b,k,l} = perjalanan pertama
+    const v = x.jadwal[n] || {};
+    jadwal[n] = ("b" in v || "k" in v || "l" in v) ? {0: {b: v.b || "", k: v.k || "", l: v.l || ""}} : JSON.parse(JSON.stringify(v));
+  });
   $("status_f").value = x.status || "Proses";
   isiGabung();
   const g = (x.lhp || "").match(/^Gabung ST (.+)$/i);
@@ -860,10 +927,11 @@ async function saveForm(){
     tglSurat: $("tglSurat").value,
     uraian: $("uraian").value.trim(),
     tim: serializeTim(),
-    tujuan: $("tujuan").value.trim(),
+    perjalanan: perjalanan.map(p => ({t: String(p.t || "").trim(), b: p.b || $("mulai").value, k: p.k || $("selesai").value, l: p.l || ""})).filter(p => p.t),
+    tujuan: perjalanan.map(p => String(p.t || "").trim()).filter(Boolean).join("; "),
     angkut: $("angkut").value.trim(),
     pemberi: $("pemberi").value.trim(),
-    lama: $("lama").value ? Number($("lama").value) : "",
+    lama: perjalanan.reduce((n, p) => n + (Number(p.l) || 0), 0) || "",
     jadwal: jadwalUntukSimpan(),
     status: $("status_f").value || "Proses",
     lhp: $("gabung").value ? "Gabung ST " + $("gabung").value : $("lhp").value.trim(),
@@ -900,9 +968,10 @@ async function saveForm(){
 async function buatSppd(row){
   const x = data.find(d => d.row === row);
   if(!x) return;
-  const dalam = !x.tujuan || /^(kota\s+)?banda\s+aceh$/i.test(String(x.tujuan).trim());
+  const per = (x.perjalanan && x.perjalanan.length) ? x.perjalanan : [{t: x.tujuan}];
+  const ringkas = per.map(p => (dalamKota(p.t) ? "dalam kota" : "luar kota") + " (" + (p.t || "Banda Aceh") + ")").join(" dan ");
   const info = (x.sppd ? "SPPD untuk kegiatan ini sudah pernah dibuat. File baru akan dibuat tersendiri, yang lama tidak dihapus.\n\n" : "")
-    + "Buat SPPD " + (dalam ? "dalam kota" : "luar kota (" + x.tujuan + ")") + " untuk surat tugas " + (x.surat || "-") + "?\nPastikan data kegiatan sudah disimpan.";
+    + "Buat SPPD " + ringkas + " untuk surat tugas " + (x.surat || "-") + "?\nPastikan data kegiatan sudah disimpan.";
   if(!confirm(info)) return;
   setBusy(true);
   mulaiPewaktu("Membuat SPPD, mohon tunggu");
@@ -954,10 +1023,12 @@ function applyST(d){
   if(d.selesai) $("selesai").value = d.selesai;
   if(d.uraian) $("uraian").value = d.uraian;
   if(d.jenis) fillSelect("jenis", JENIS, d.jenis);
-  if(d.tujuan) $("tujuan").value = d.tujuan;
+
   if(d.pemberi) $("pemberi").value = d.pemberi;
-  if(d.lama) $("lama").value = d.lama;
+  perjalanan = (d.perjalanan && d.perjalanan.length) ? d.perjalanan.map(p => ({t: p.t, b: p.b, k: p.k, l: p.l}))
+    : [{t: d.tujuan || "", b: d.mulai || "", k: d.selesai || "", l: Number(d.lama) || ""}];
   jadwal = {};
+  catatanHari = [];
   const hariST = d.hari || {};
   refreshTimMode();
   const pool = [...pegawai, ...ROLE_OPTS.pj];
@@ -970,13 +1041,19 @@ function applyST(d){
     ahli: t.ahli ? cocokkan(t.ahli, pool) : "",
     anggota: (t.anggota || []).map(n => cocokkan(n, pool))
   };
-  // Hari per orang dari surat tugas. Yang paling sering muncul dijadikan "lama" umum,
-  // orang dengan jumlah hari lain dicatat sebagai pengecualian.
-  const hitung = {};
-  Object.keys(hariST).forEach(n => { hitung[hariST[n]] = (hitung[hariST[n]] || 0) + 1; });
-  const umum = Object.keys(hitung).sort((a,b) => hitung[b] - hitung[a])[0];
-  if(umum) $("lama").value = umum;
-  Object.keys(hariST).forEach(n => { if(String(hariST[n]) !== String(umum)) jadwal[cocokkan(n, pool)] = {l: hariST[n]}; });
+  // Hari per orang dari surat tugas dibandingkan dengan perjalanan:
+  // sama dengan total = ikut semua; sama dengan hari satu perjalanan = hanya ikut perjalanan itu;
+  // selain itu dicatat di perjalanan pertama dan diberi tanda untuk diperiksa.
+  const total = perjalanan.reduce((n, p) => n + (Number(p.l) || 0), 0);
+  Object.keys(hariST).forEach(n0 => {
+    const n = cocokkan(n0, pool), hari = Number(hariST[n0]);
+    if(!hari || (total && hari === total) || perjalanan.length === 0) return;
+    if(perjalanan.length === 1){ jadwal[n] = {0: {l: hari}}; return; }
+    const cocok = perjalanan.findIndex(p => Number(p.l) === hari);
+    jadwal[n] = {};
+    perjalanan.forEach((p, i) => { if(i !== (cocok >= 0 ? cocok : 0)) jadwal[n][i] = {x: 1}; });
+    if(cocok < 0){ jadwal[n][0] = {l: hari}; catatanHari.push(n0 + " (" + hari + " hari)"); }
+  });
   renderTimUI();
 }
 $("pdf").addEventListener("change", async e => {
@@ -991,7 +1068,9 @@ $("pdf").addEventListener("change", async e => {
     if(!res.ok) throw new Error(res.error || "Gagal membaca PDF");
     pdfTersimpan = res.pdf ? {id: res.pdf.id, file: file} : null;
     applyST(res.data);
-    setStatus($("tujuan").value ? "PDF terbaca. Periksa isiannya (terutama tempat tujuan: " + $("tujuan").value + "), lalu klik Simpan." : "PDF terbaca, tetapi tempat tujuan tidak terdeteksi. Isi manual, lalu klik Simpan.");
+    const tj = perjalanan.map((p, i) => HURUF[i] + ". " + (p.t || "?") + " (" + (dalamKota(p.t) ? "dalam kota" : "luar kota") + ", " + (p.l || "?") + " hari)").join("; ");
+    setStatus(perjalanan.some(p => p.t) ? "PDF terbaca. Perjalanan: " + tj + "." + (catatanHari.length ? " Periksa pembagian hari untuk " + catatanHari.join(", ") + "." : "") + " Periksa isiannya, lalu klik Simpan."
+      : "PDF terbaca, tetapi tempat tujuan tidak terdeteksi. Isi perjalanan manual, lalu klik Simpan.");
   }catch(err){
     setStatus("Gagal membaca PDF: " + err.message + ". Isi manual saja.", true);
   }
