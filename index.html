@@ -100,6 +100,8 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 .aksi{display:flex;gap:6px;justify-content:flex-end}
 .aksi .ikon{width:32px;height:32px;border-radius:8px;background:#f4f6fa;border-color:transparent}
 .aksi .ikon:hover{background:var(--biru);color:#fff}
+.aksi .ikon.hapus{color:var(--merah)}
+.aksi .ikon.hapus:hover{background:var(--merah);color:#fff}
 .empty{text-align:center;color:var(--abu);padding:30px}
 .pager{display:flex;justify-content:space-between;align-items:center;color:var(--abu);margin-top:6px;flex-wrap:wrap;gap:8px}
 .pager .hlm{display:flex;gap:4px;align-items:center}
@@ -229,7 +231,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
         <button class="primary" id="btnAdd"><i class="ti ti-plus" aria-hidden="true"></i> Tambah</button>
       </div>
       <table class="reg">
-        <colgroup><col style="width:50px"><col style="width:100px"><col style="width:160px"><col><col style="width:250px"><col style="width:130px"><col style="width:150px"><col style="width:96px"></colgroup>
+        <colgroup><col style="width:50px"><col style="width:100px"><col style="width:160px"><col><col style="width:250px"><col style="width:130px"><col style="width:150px"><col style="width:136px"></colgroup>
         <thead><tr><th>No</th><th>Jenis</th><th>Surat tugas</th><th>Uraian kegiatan</th><th>Tim</th><th>Status</th><th>LHP</th><th style="text-align:right">Aksi</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
@@ -343,7 +345,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
-const VERSI_APP = "11e";   // nomor update tampilan (index.html)
+const VERSI_APP = "11e.1";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
 const API_URL = "https://script.google.com/macros/s/AKfycbzKhvPAQiuscqOu-y--iMACismgih-1VHDyS0DmMkHuK3At-Ks4i6iS8qGTPtIJSiFiTA/exec";
 // Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
 const BATAS_LHP_HARI = 0;
@@ -765,7 +767,7 @@ function renderTable(){
       <td data-l="Tim">${jmlTim ? `<details class="tim"><summary>${jmlTim} orang <i class="ti ti-chevron-down" aria-hidden="true" style="font-size:13px"></i></summary>${daftarTimHtml(x.tim)}</details>` : '<span class="muted">-</span>'}</td>
       <td data-l="Status"><span class="st ${selesai ? "selesai" : "proses"}"><i></i>${esc(x.status || "Proses")}</span>${tunda > 0 ? `<div><span class="badge tunda${BATAS_LHP_HARI && tunda > BATAS_LHP_HARI ? " merah" : ""}">Tertunda ${tunda} hari</span></div>` : ""}</td>
       <td data-l="LHP">${x.lhp ? `<div style="font-weight:500">${esc(x.lhp)}</div><div class="kecil">${fmt(x.tglLhp)}</div>` : '<span class="muted">Belum ada</span>'}</td>
-      <td><div class="aksi">${bolehTulis() ? `<button class="ikon" title="Ubah kegiatan" aria-label="Ubah kegiatan" onclick="openForm(${x.row})"><i class="ti ti-pencil" aria-hidden="true"></i></button><button class="ikon" title="Buat SPPD" aria-label="Buat SPPD" onclick="buatSppd(${x.row})"><i class="ti ti-file-text" aria-hidden="true"></i></button>` : ""}</div></td>
+      <td><div class="aksi">${bolehTulis() ? `<button class="ikon" title="Ubah kegiatan" aria-label="Ubah kegiatan" onclick="openForm(${x.row})"><i class="ti ti-pencil" aria-hidden="true"></i></button><button class="ikon" title="Buat SPPD" aria-label="Buat SPPD" onclick="buatSppd(${x.row})"><i class="ti ti-file-text" aria-hidden="true"></i></button>` : ""}${adalahAdmin() ? `<button class="ikon hapus" title="Hapus kegiatan" aria-label="Hapus kegiatan" onclick="hapusBaris(${x.row})"><i class="ti ti-trash" aria-hidden="true"></i></button>` : ""}</div></td>
     </tr>`;
   }).join("") : `<tr><td colspan="8" class="empty">Tidak ada data yang cocok.</td></tr>`;
   renderPager(rows.length, jmlHal);
@@ -895,8 +897,9 @@ function namaBaku(n){
 function tampilVersi(server){
   const el = $("versi");
   if(!el) return;
-  el.textContent = "v" + VERSI_APP + (server && server !== VERSI_APP ? " · server v" + server : "");
-  el.title = server && server !== VERSI_APP ? "Versi tampilan dan server berbeda. Pastikan Code.gs dan index.html dari update yang sama." : "Versi tampilan";
+  const beda = server && server !== VERSI_APP.split(".")[0];
+  el.textContent = "v" + VERSI_APP + (beda ? " · server v" + server : "");
+  el.title = beda ? "Versi tampilan dan server berbeda. Pastikan Code.gs dan index.html dari update yang sama." : "Versi tampilan";
 }
 function isiBeban(){
   const hitung = {};
@@ -1088,6 +1091,15 @@ async function bukaBerkas(row, jenis){
     if(w) w.close();
     setStatus(e.message, true);
   }
+}
+// Hapus langsung dari tabel tanpa membuka form
+async function hapusBaris(row){
+  const x = data.find(d => d.row === row);
+  if(!x) return;
+  const ket = "No " + (x.no || "-") + " · " + (x.surat || "tanpa nomor ST") + "\n" + String(x.uraian || "").slice(0, 120);
+  if(!confirm("Hapus kegiatan ini?\n\n" + ket + "\n\nBarisnya dihapus dari register dan nomor kegiatan sesudahnya ikut bergeser naik.")) return;
+  editRow = row;
+  await deleteRow();
 }
 async function deleteRow(){
   setBusy(true);
