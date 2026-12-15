@@ -343,7 +343,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
-const VERSI_APP = "9g";   // nomor update tampilan (index.html)
+const VERSI_APP = "10";   // nomor update tampilan (index.html)
 const API_URL = "https://script.google.com/macros/s/AKfycbzKhvPAQiuscqOu-y--iMACismgih-1VHDyS0DmMkHuK3At-Ks4i6iS8qGTPtIJSiFiTA/exec";
 // Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
 const BATAS_LHP_HARI = 0;
@@ -760,7 +760,7 @@ function renderTable(){
       <td>${esc(x.no) || "-"}</td>
       <td><span class="badge">${esc(x.jenis) || "-"}</span>${x.sumber ? `<div class="kecil" style="margin-top:5px">${esc(x.sumber)}</div>` : ""}</td>
       <td><div class="surat">${esc(x.surat) || "-"}</div><div class="kecil">${fmt(x.tglSurat)}</div>
-        <div class="berkas">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" title="Lihat PDF surat tugas"><i class="ti ti-file-type-pdf" aria-hidden="true"></i>ST</a>` : ""}${x.sppd ? `<a href="${esc(x.sppd)}" target="_blank" rel="noopener" title="Lihat SPPD"><i class="ti ti-table" aria-hidden="true"></i>SPPD</a>` : ""}</div></td>
+        <div class="berkas">${x.link ? `<a href="#" onclick="bukaBerkas(${x.row},'st');return false" title="Lihat PDF surat tugas"><i class="ti ti-file-type-pdf" aria-hidden="true"></i>ST</a>` : ""}${x.sppd ? `<a href="#" onclick="bukaBerkas(${x.row},'sppd');return false" title="Unduh SPPD (Excel)"><i class="ti ti-table" aria-hidden="true"></i>SPPD</a>` : ""}</div></td>
       <td><div class="uraian" title="Klik untuk menampilkan seluruh uraian dan tim" onclick="bukaBaris(this)">${esc(x.uraian) || "-"}</div><div class="kecil" style="margin-top:4px">${fmt(x.mulai)} s.d. ${fmt(x.selesai)}</div></td>
       <td data-l="Tim">${jmlTim ? `<details class="tim"><summary>${jmlTim} orang <i class="ti ti-chevron-down" aria-hidden="true" style="font-size:13px"></i></summary>${daftarTimHtml(x.tim)}</details>` : '<span class="muted">-</span>'}</td>
       <td data-l="Status"><span class="st ${selesai ? "selesai" : "proses"}"><i></i>${esc(x.status || "Proses")}</span>${tunda > 0 ? `<div><span class="badge tunda${BATAS_LHP_HARI && tunda > BATAS_LHP_HARI ? " merah" : ""}">Tertunda ${tunda} hari</span></div>` : ""}</td>
@@ -985,7 +985,7 @@ function openForm(row){
   $("lhp").value = g ? "" : (x.lhp || "");
   $("tglLhp").value = x.tglLhp || "";
   $("pdf").value = "";
-  $("pdfInfo").innerHTML = x.link ? `PDF sudah ada. <a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat</a>. Pilih file baru hanya jika ingin menggantinya.` : "";
+  $("pdfInfo").innerHTML = x.link ? `PDF sudah ada. <a href="#" onclick="bukaBerkas(${x.row},'st');return false">Lihat</a>. Pilih file baru hanya jika ingin menggantinya.` : "";
   loadTimForm(x.tim);
   $("btnDelete").style.display = (isNew || !adalahAdmin()) ? "none" : "inline-block";
   $("confirmBox").classList.remove("show");
@@ -1058,11 +1058,36 @@ async function buatSppd(row){
     let pesan = "SPPD " + res.jenis + " dibuat: " + res.jumlah + " SPPD.";
     if(res.peringatan && res.peringatan.length) pesan += " Perhatian: " + res.peringatan.join(" ");
     setStatus(pesan);
-    window.open(res.url, "_blank", "noopener");
+    bukaBerkas(row, "sppd");   // langsung diunduh lewat aplikasi, tanpa perlu akses Drive
   }catch(e){
     setStatus("Gagal membuat SPPD: " + e.message, true);
   }
   setBusy(false);
+}
+// Membuka PDF ST atau mengunduh SPPD lewat server aplikasi (tidak memakai link Drive langsung)
+async function bukaBerkas(row, jenis){
+  // jendela dibuka lebih dulu supaya tidak diblokir browser, isinya menyusul
+  const w = jenis === "st" ? window.open("", "_blank") : null;
+  if(w) w.document.write('<p style="font-family:sans-serif;padding:20px">Membuka PDF surat tugas…</p>');
+  mulaiPewaktu(jenis === "st" ? "Membuka PDF surat tugas" : "Menyiapkan file SPPD");
+  try{
+    const res = await apiPost({action: "berkas", row, jenis});
+    if(!res.ok) throw new Error(res.error || "Gagal membuka file");
+    const bin = atob(res.b64), arr = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([arr], {type: res.mime}));
+    if(w){ w.location.href = url; }
+    else{
+      const a = document.createElement("a");
+      a.href = url; a.download = res.nama || "SPPD.xlsx";
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    setStatus(jenis === "st" ? "PDF surat tugas dibuka di tab baru." : "SPPD diunduh: " + (res.nama || ""));
+  }catch(e){
+    if(w) w.close();
+    setStatus(e.message, true);
+  }
 }
 async function deleteRow(){
   setBusy(true);
