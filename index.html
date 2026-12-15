@@ -320,10 +320,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
         <div id="timCount" class="muted" style="font-size:12px;margin-top:6px"></div>
       </div>
       <div class="field"><label>Status</label>
-        <select id="status_f">
-          <option value="Proses">Proses</option>
-          <option value="Selesai">Selesai</option>
-        </select>
+        <select id="status_f"></select>
       </div>
       <div class="field"><label>Nomor LHP / alasan proses</label><input type="text" id="lhp"></div>
       <div class="field"><label>Tanggal LHP</label><input type="date" id="tglLhp"></div>
@@ -346,8 +343,8 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
-const VERSI_APP = "9d";   // nomor update tampilan (index.html)
-const API_URL = "https://script.google.com/macros/s/AKfycbxUworxaKs1_WMI16oQi4dbr9CVDZWkZLvW0OlS1AeL6m6OVxg2vVm9WaccyOezfNZS/exec";
+const VERSI_APP = "9f";   // nomor update tampilan (index.html)
+const API_URL = "https://script.google.com/macros/s/AKfycbzKhvPAQiuscqOu-y--iMACismgih-1VHDyS0DmMkHuK3At-Ks4i6iS8qGTPtIJSiFiTA/exec";
 // Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
 const BATAS_LHP_HARI = 0;
 // Jenis penugasan yang tidak menghasilkan LHP, tidak dihitung sebagai tertunda. Contoh: ["Bantuan Ahli"]
@@ -430,8 +427,16 @@ async function apiPost(payload){
 }
 
 // ===== Dropdown & tim pemeriksa =====
-const SUMBER = ["Pengaduan","Permintaan APH","Permintaan Pimpinan","MCP KPK","Lainnya"];
-const JENIS = ["ADTTL","PKKN","AI","Reviu","Telaah Sejawat","Monitoring","Zona Integritas","Bantuan Ahli","Lainnya"];
+// Pilihan bawaan. Kalau Master Register punya dropdown, pilihan dari spreadsheet yang dipakai.
+let SUMBER = ["Pengaduan","Permintaan APH","Permintaan Pimpinan","MCP KPK","Lainnya"];
+let JENIS = ["ADTTL","PKKN","AI","Reviu","Telaah Sejawat","Monitoring","Zona Integritas","Bantuan Ahli","Lainnya"];
+let STATUS = ["Proses","Selesai"];
+function terapkanPilihan(p){
+  if(!p) return;
+  if(p.sumber && p.sumber.length) SUMBER = p.sumber;
+  if(p.jenis && p.jenis.length) JENIS = p.jenis;
+  if(p.status && p.status.length) STATUS = p.status;
+}
 const ROLE_OPTS = {
   pj: ["Dr. T. Aznal Zahri, S.STP, M.Si"],
   ppj: ["Hamam, SE, CGCAE, CROP, CIISA"]
@@ -704,6 +709,7 @@ async function loadAll(){
     if(!res.ok) throw new Error(res.error || "Gagal memuat data");
     pegawai = res.pegawai;
     dafNama = res.dafNama || dafNama;
+    terapkanPilihan(res.pilihan);
     tampilVersi(res.versi);
     terapkanData(res.data);
     setStatus(`Data dimuat: ${data.length} kegiatan`);
@@ -972,7 +978,7 @@ function openForm(row){
     const v = x.jadwal[n] || {};
     jadwal[n] = ("b" in v || "k" in v || "l" in v) ? {0: {b: v.b || "", k: v.k || "", l: v.l || ""}} : JSON.parse(JSON.stringify(v));
   });
-  $("status_f").value = x.status || "Proses";
+  fillSelect("status_f", STATUS, x.status || STATUS[0] || "Proses");
   isiGabung();
   const g = (x.lhp || "").match(/^Gabung ST (.+)$/i);
   $("gabung").value = g ? g[1] : "";
@@ -1275,6 +1281,7 @@ function mulaiSesi(res){
   if(res && Array.isArray(res.data)){
     pegawai = res.pegawai || [];
     dafNama = res.dafNama || [];
+    terapkanPilihan(res.pilihan);
     tampilVersi(res.versi);
     terapkanData(res.data);
     setStatus(`Data dimuat: ${data.length} kegiatan`);
