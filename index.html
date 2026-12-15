@@ -327,7 +327,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
       <div class="field full"><label>Gabung ke LHP dari ST induk (opsional)</label><select id="gabung"></select></div>
     </div>
     <div class="confirm" id="confirmBox">
-      <span>Yakin ingin menghapus kegiatan ini?</span>
+      <span>Yakin ingin menghapus kegiatan ini? Barisnya dihapus dari register dan nomor kegiatan sesudahnya ikut bergeser naik.</span>
       <div style="display:flex;gap:8px">
         <button class="danger" id="btnYes">Ya, hapus</button>
         <button id="btnNo">Batal</button>
@@ -343,7 +343,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
-const VERSI_APP = "10";   // nomor update tampilan (index.html)
+const VERSI_APP = "11d";   // nomor update tampilan (index.html)
 const API_URL = "https://script.google.com/macros/s/AKfycbzKhvPAQiuscqOu-y--iMACismgih-1VHDyS0DmMkHuK3At-Ks4i6iS8qGTPtIJSiFiTA/exec";
 // Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
 const BATAS_LHP_HARI = 0;
@@ -760,7 +760,7 @@ function renderTable(){
       <td>${esc(x.no) || "-"}</td>
       <td><span class="badge">${esc(x.jenis) || "-"}</span>${x.sumber ? `<div class="kecil" style="margin-top:5px">${esc(x.sumber)}</div>` : ""}</td>
       <td><div class="surat">${esc(x.surat) || "-"}</div><div class="kecil">${fmt(x.tglSurat)}</div>
-        <div class="berkas">${x.link ? `<a href="#" onclick="bukaBerkas(${x.row},'st');return false" title="Lihat PDF surat tugas"><i class="ti ti-file-type-pdf" aria-hidden="true"></i>ST</a>` : ""}${x.sppd ? `<a href="#" onclick="bukaBerkas(${x.row},'sppd');return false" title="Unduh SPPD (Excel)"><i class="ti ti-table" aria-hidden="true"></i>SPPD</a>` : ""}</div></td>
+        <div class="berkas">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" title="Lihat PDF surat tugas di Drive"><i class="ti ti-file-type-pdf" aria-hidden="true"></i>ST</a>` : ""}${x.sppd ? `<a href="${esc(x.sppd)}" target="_blank" rel="noopener" title="Buka SPPD di Google Sheets"><i class="ti ti-table" aria-hidden="true"></i>SPPD</a>` : ""}</div></td>
       <td><div class="uraian" title="Klik untuk menampilkan seluruh uraian dan tim" onclick="bukaBaris(this)">${esc(x.uraian) || "-"}</div><div class="kecil" style="margin-top:4px">${fmt(x.mulai)} s.d. ${fmt(x.selesai)}</div></td>
       <td data-l="Tim">${jmlTim ? `<details class="tim"><summary>${jmlTim} orang <i class="ti ti-chevron-down" aria-hidden="true" style="font-size:13px"></i></summary>${daftarTimHtml(x.tim)}</details>` : '<span class="muted">-</span>'}</td>
       <td data-l="Status"><span class="st ${selesai ? "selesai" : "proses"}"><i></i>${esc(x.status || "Proses")}</span>${tunda > 0 ? `<div><span class="badge tunda${BATAS_LHP_HARI && tunda > BATAS_LHP_HARI ? " merah" : ""}">Tertunda ${tunda} hari</span></div>` : ""}</td>
@@ -985,7 +985,7 @@ function openForm(row){
   $("lhp").value = g ? "" : (x.lhp || "");
   $("tglLhp").value = x.tglLhp || "";
   $("pdf").value = "";
-  $("pdfInfo").innerHTML = x.link ? `PDF sudah ada. <a href="#" onclick="bukaBerkas(${x.row},'st');return false">Lihat</a>. Pilih file baru hanya jika ingin menggantinya.` : "";
+  $("pdfInfo").innerHTML = x.link ? `PDF sudah ada. <a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat</a>. Pilih file baru hanya jika ingin menggantinya.` : "";
   loadTimForm(x.tim);
   $("btnDelete").style.display = (isNew || !adalahAdmin()) ? "none" : "inline-block";
   $("confirmBox").classList.remove("show");
@@ -1058,7 +1058,7 @@ async function buatSppd(row){
     let pesan = "SPPD " + res.jenis + " dibuat: " + res.jumlah + " SPPD.";
     if(res.peringatan && res.peringatan.length) pesan += " Perhatian: " + res.peringatan.join(" ");
     setStatus(pesan);
-    bukaBerkas(row, "sppd");   // langsung diunduh lewat aplikasi, tanpa perlu akses Drive
+    if(res.url) window.open(res.url, "_blank", "noopener");
   }catch(e){
     setStatus("Gagal membuat SPPD: " + e.message, true);
   }
@@ -1117,13 +1117,57 @@ function cocokkan(nama, pool){
   });
   return skor >= 2 ? best : nama;
 }
+// ===== Menebak jenis dan sumber penugasan dari kata-kata di uraian =====
+// Urutan aturan penting: aturan di atas diutamakan. Hasil hanya dipakai kalau ada di pilihan dropdown.
+const ATURAN_JENIS = [
+  [/tindak\s*lanjut/i, ["Tindak Lanjut", "Monitoring"]],
+  [/keterangan\s+(sebagai\s+)?ahli|sebagai\s+ahli|pemanggilan\s+ahli|bantuan\s+ahli/i, ["Bantuan Ahli"]],
+  [/perhitungan\s+kerugian|\bpkkn\b/i, ["PKKN"]],
+  [/audit\s+investigasi|\bai\b/i, ["AI"]],
+  [/tujuan\s+tertentu|\badttl\b|\bpdtt\b/i, ["ADTTL", "PDTT"]],
+  [/telaah\s+sejawat/i, ["Telaah Sejawat"]],
+  [/zona\s+integritas/i, ["Zona Integritas"]],
+  [/sosialisasi[\s\S]*\b(wbs|whistle)/i, ["Sosialisasi WBS"]],
+  [/sosialisasi[\s\S]*\b(upg|gratifikasi)/i, ["Sosialisasi UPG"]],
+  [/\breviu\b|\breview\b/i, ["Reviu"]],
+  [/monitoring|pemantauan/i, ["Monitoring"]]
+];
+const ATURAN_SUMBER = [
+  [/\bmcp\b|monitoring\s+cent(er|re)\s+for\s+prevention|koordinasi\s+supervisi\s+pencegahan/i, "MCP KPK"],
+  [/kejaksaan|kejati|kejari|kejagung|jaksa|kepolisian|\bpolri\b|\bpolda\b|\bpolres(ta)?\b|\bpolsek\b|bareskrim|ditreskrimsus|tipikor|penyidik|penyelidik|\bkpk\b|komisi\s+pemberantasan\s+korupsi|pengadilan|hakim|\baph\b|aparat\s+penegak\s+hukum/i, "Permintaan APH"],
+  [/pengaduan|aduan|\bwbs\b|whistle\s*-?\s*blow|laporan\s+masyarakat|surat\s+masyarakat|\blsm\b|lapor\.go|span\s+lapor/i, "Pengaduan"],
+  [/permintaan\s+pimpinan|perintah\s+pimpinan|arahan\s+pimpinan|disposisi|nota\s+dinas|memo\s+dinas|gubernur|wakil\s+gubernur|\bwagub\b|sekretaris\s+daerah|\bsekda\b|asisten\s+(i|ii|iii|pemerintahan|administrasi)|permintaan\s+inspektur|perintah\s+inspektur/i, "Permintaan Pimpinan"]
+];
+function pilihanAda(daftar, nilai){
+  const k = String(nilai || "").trim().toLowerCase();
+  return daftar.find(x => x.toLowerCase() === k) || null;
+}
+function tebakJenis(teks){
+  for(const [pola, calon] of ATURAN_JENIS){
+    if(pola.test(teks)){ for(const c of calon){ const ada = pilihanAda(JENIS, c); if(ada) return ada; } }
+  }
+  return null;
+}
+function tebakSumber(teks){
+  if(!String(teks || "").trim()) return null;
+  for(const [pola, nilai] of ATURAN_SUMBER){
+    if(pola.test(teks)){ const ada = pilihanAda(SUMBER, nilai) || SUMBER.find(x => x.toLowerCase().includes(nilai.toLowerCase().split(" ").pop())); if(ada) return ada; }
+  }
+  // selain yang di atas: Lainnya
+  return pilihanAda(SUMBER, "Lainnya");
+}
 function applyST(d){
   if(d.nomor) $("surat").value = d.nomor;
   if(d.tglSurat) $("tglSurat").value = d.tglSurat;
   if(d.mulai) $("mulai").value = d.mulai;
   if(d.selesai) $("selesai").value = d.selesai;
   if(d.uraian) $("uraian").value = d.uraian;
-  if(d.jenis) fillSelect("jenis", JENIS, d.jenis);
+  // jenis: aturan kata kunci diutamakan, lalu hasil baca PDF kalau ada di pilihan
+  const teksST = [d.uraian, d.jenis].filter(Boolean).join(" ");
+  const jenisPilih = tebakJenis(teksST) || pilihanAda(JENIS, d.jenis);
+  if(jenisPilih) fillSelect("jenis", JENIS, jenisPilih);
+  const sumberPilih = tebakSumber(d.uraian || "");
+  if(sumberPilih) fillSelect("sumber", SUMBER, sumberPilih);
 
   if(d.pemberi) $("pemberi").value = d.pemberi;
   perjalanan = (d.perjalanan && d.perjalanan.length) ? d.perjalanan.map(p => ({t: p.t, b: p.b, k: p.k, l: p.l}))
