@@ -110,6 +110,9 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 .aksi .ikon.hapus:hover{background:var(--merah);color:#fff}
 .empty{text-align:center;color:var(--abu);padding:30px}
 .pager{display:flex;justify-content:space-between;align-items:center;color:var(--abu);margin-top:6px;flex-wrap:wrap;gap:8px}
+.pager-kiri{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.per-baris{display:flex;align-items:center;gap:6px}
+.per-baris select{padding:4px 8px;border-radius:8px}
 .pager .hlm{display:flex;gap:4px;align-items:center}
 .pager button{min-width:32px;height:32px;padding:0 8px;border-color:transparent;background:none;color:var(--abu)}
 .pager button.on{color:var(--biru);font-weight:700;background:var(--biru-muda)}
@@ -351,7 +354,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
-const VERSI_APP = "11e.2";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
+const VERSI_APP = "11e.3";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
 const API_URL = "https://script.google.com/macros/s/AKfycbzKhvPAQiuscqOu-y--iMACismgih-1VHDyS0DmMkHuK3At-Ks4i6iS8qGTPtIJSiFiTA/exec";
 // Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
 const BATAS_LHP_HARI = 0;
@@ -751,7 +754,16 @@ function renderFilters(){
   sb.innerHTML = `<option value="">Semua bulan</option>` + BULAN.map((b,i) => `<option value="${i+1}">${b}</option>`).join("");
   sb.value = cb;
 }
-const PER_HALAMAN = 20;
+// Jumlah baris per halaman bisa dipilih (20, 30, 40) dan diingat di browser ini
+const PILIHAN_BARIS = [20, 30, 40];
+let PER_HALAMAN = 20;
+try{ const s = Number(localStorage.getItem("sirexus_baris")); if(PILIHAN_BARIS.includes(s)) PER_HALAMAN = s; }catch(e){}
+function aturBaris(n){
+  PER_HALAMAN = Number(n) || 20;
+  try{ localStorage.setItem("sirexus_baris", String(PER_HALAMAN)); }catch(e){}
+  halaman = 1;
+  renderTable();
+}
 let halaman = 1;
 function renderTable(){
   const rows = dataTerfilter();
@@ -786,7 +798,8 @@ function renderPager(total, jmlHal){
     if(i === 1 || i === jmlHal || Math.abs(i - halaman) <= 1) no.push(i);
     else if(no[no.length - 1] !== "…") no.push("…");
   }
-  $("pager").innerHTML = `<span>Menampilkan ${dari}–${sampai} dari ${total}</span><div class="hlm">
+  const pilih = `<label class="per-baris">Tampilkan <select onchange="aturBaris(this.value)">${PILIHAN_BARIS.map(n => `<option value="${n}"${n === PER_HALAMAN ? " selected" : ""}>${n}</option>`).join("")}</select> baris</label>`;
+  $("pager").innerHTML = `<span class="pager-kiri">${pilih}<span>Menampilkan ${dari}–${sampai} dari ${total}</span></span><div class="hlm">
     <button aria-label="Sebelumnya" onclick="keHalaman(${halaman - 1})" ${halaman <= 1 ? "disabled" : ""}><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
     ${no.map(i => i === "…" ? `<span>…</span>` : `<button class="${i === halaman ? "on" : ""}" onclick="keHalaman(${i})">${i}</button>`).join("")}
     <button aria-label="Berikutnya" onclick="keHalaman(${halaman + 1})" ${halaman >= jmlHal ? "disabled" : ""}><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div>`;
