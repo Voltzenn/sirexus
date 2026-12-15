@@ -76,6 +76,12 @@ table.reg{width:100%;border-collapse:separate;border-spacing:0 7px;table-layout:
 .reg td{background:#fff;border-top:1px solid var(--garis);border-bottom:1px solid var(--garis);padding:11px 12px;vertical-align:top;word-break:break-word}
 .reg td:first-child{border-left:1px solid var(--garis);border-radius:10px 0 0 10px;font-weight:600;color:var(--abu)}
 .reg td:last-child{border-right:1px solid var(--garis);border-radius:0 10px 10px 0}
+.reg tr.sorot td{animation:sorotBaris 5s ease-out forwards}
+.reg tr.sorot td:first-child{box-shadow:inset 4px 0 0 var(--biru)}
+@keyframes sorotBaris{0%{background:#d6e4ff}35%{background:#e6efff}100%{background:#fff}}
+.label-sorot{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;background:var(--biru);color:#fff;vertical-align:1px;animation:labelHilang 5s ease-in forwards}
+@keyframes labelHilang{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.reg tr.sorot td{animation:none;background:#e6efff}.label-sorot{animation:none}}
 .reg tr:hover td{background:#f5f8ff;border-color:#cfdcfa}
 .surat{font-weight:600}
 .kecil{font-size:12px;color:var(--abu)}
@@ -345,7 +351,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
-const VERSI_APP = "11e.1";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
+const VERSI_APP = "11e.2";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
 const API_URL = "https://script.google.com/macros/s/AKfycbzKhvPAQiuscqOu-y--iMACismgih-1VHDyS0DmMkHuK3At-Ks4i6iS8qGTPtIJSiFiTA/exec";
 // Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
 const BATAS_LHP_HARI = 0;
@@ -758,7 +764,7 @@ function renderTable(){
     const jmlTim = [t.pj, t.ppj, t.dalnis, t.kt, t.ahli].filter(Boolean).length + t.anggota.length;
     const tunda = hariTunda(x);
     const selesai = x.status === "Selesai";
-    return `<tr>
+    return `<tr data-row="${x.row}">
       <td>${esc(x.no) || "-"}</td>
       <td><span class="badge">${esc(x.jenis) || "-"}</span>${x.sumber ? `<div class="kecil" style="margin-top:5px">${esc(x.sumber)}</div>` : ""}</td>
       <td><div class="surat">${esc(x.surat) || "-"}</div><div class="kecil">${fmt(x.tglSurat)}</div>
@@ -1033,12 +1039,14 @@ async function saveForm(){
   setBusy(true);
   mulaiPewaktu("Menyimpan ke spreadsheet");
   try{
+    const editRowSimpan = editRow;
     const res = editRow === null
       ? await apiPost({action:"add", item})
       : await apiPost({action:"update", row: editRow, item});
     if(!res.ok) throw new Error(res.error || "Gagal menyimpan");
     closeForm();
     if(res.data){ terapkanData(res.data); setStatus("Tersimpan. " + data.length + " kegiatan."); } else await loadAll();
+    sorotBaris(res.row || editRowSimpan, editRowSimpan ? "Diperbarui" : "Baru");
   }catch(e){
     setStatus("Gagal menyimpan: " + e.message, true);
   }
@@ -1093,6 +1101,28 @@ async function bukaBerkas(row, jenis){
   }
 }
 // Hapus langsung dari tabel tanpa membuka form
+// Menandai baris yang baru disimpan: pindah ke halamannya, gulir ke sana, lalu menyala sebentar
+function sorotBaris(row, label){
+  if(!row) return;
+  let rows = dataTerfilter(), idx = rows.findIndex(x => x.row === row);
+  if(idx < 0){
+    // tersembunyi oleh filter: tampilkan semua supaya kelihatan
+    tabStatus = "semua"; $("search").value = ""; $("fJenis").value = ""; $("fBulan").value = ""; $("fTahun").value = "";
+    renderTabs();
+    rows = dataTerfilter(); idx = rows.findIndex(x => x.row === row);
+    if(idx < 0) return;
+  }
+  if(typeof tampilHal === "function" && halAktif !== "register") tampilHal("register");
+  halaman = Math.floor(idx / PER_HALAMAN) + 1;
+  renderTable();
+  const tr = document.querySelector(`#tbody tr[data-row="${row}"]`);
+  if(!tr) return;
+  tr.classList.add("sorot");
+  const sel = tr.querySelector(".surat");
+  if(sel && label) sel.insertAdjacentHTML("beforeend", `<span class="label-sorot">${esc(label)}</span>`);
+  tr.scrollIntoView({behavior: "smooth", block: "center"});
+  setTimeout(() => { tr.classList.remove("sorot"); const l = tr.querySelector(".label-sorot"); if(l) l.remove(); }, 5200);
+}
 async function hapusBaris(row){
   const x = data.find(d => d.row === row);
   if(!x) return;
