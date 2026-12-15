@@ -343,7 +343,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
-const VERSI_APP = "11d";   // nomor update tampilan (index.html)
+const VERSI_APP = "11e";   // nomor update tampilan (index.html)
 const API_URL = "https://script.google.com/macros/s/AKfycbzKhvPAQiuscqOu-y--iMACismgih-1VHDyS0DmMkHuK3At-Ks4i6iS8qGTPtIJSiFiTA/exec";
 // Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
 const BATAS_LHP_HARI = 0;
@@ -700,12 +700,12 @@ function pasangDataTersimpan(){
   }catch(e){}
   return false;
 }
-async function loadAll(){
+async function loadAll(segar){
   setBusy(true);
   const sudahTampil = data.length ? true : pasangDataTersimpan();
   setStatus(sudahTampil ? "Menyegarkan data..." : "Memuat data dari spreadsheet...");
   try{
-    const res = await apiPost({action:"muat"});
+    const res = await apiPost(segar ? {action:"muat", segar: true} : {action:"muat"});
     if(!res.ok) throw new Error(res.error || "Gagal memuat data");
     pegawai = res.pegawai;
     dafNama = res.dafNama || dafNama;
@@ -1224,7 +1224,7 @@ $("pdf").addEventListener("change", async e => {
 
 // ===== Event =====
 $("btnAdd").onclick = () => openForm(null);
-$("btnReload").onclick = loadAll;
+$("btnReload").onclick = () => loadAll(true);
 $("btnCancel").onclick = closeForm;
 $("btnSave").onclick = saveForm;
 $("btnDelete").onclick = () => $("confirmBox").classList.add("show");
