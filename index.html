@@ -146,7 +146,8 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 .lhp-no2{font-weight:700;font-size:13px}
 .lhp-lain{display:grid;grid-template-columns:minmax(0,1fr) 160px 34px;gap:8px;align-items:center;margin-bottom:8px}
 .lhp-lain button{padding:0;height:38px;width:34px;display:inline-flex;align-items:center;justify-content:center}
-#btnLhpAdd{width:auto;align-self:flex-start}
+.lhp-satu{display:flex;gap:8px}.lhp-satu input{flex:1;min-width:0}
+#btnLhpAdd{flex:none;width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
 #lhpLainBox{display:flex;flex-direction:column}
 @media (max-width:600px){.lhp-lain{grid-template-columns:minmax(0,1fr) 34px}.lhp-lain input[type=date]{grid-column:1}}
 .overlay{position:fixed;inset:0;background:rgba(15,23,42,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -354,9 +355,9 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
       <div class="field"><label>Status</label>
         <select id="status_f"></select>
       </div>
-      <div class="field"><label>Nomor LHP / alasan proses</label><input type="text" id="lhp"></div>
+      <div class="field"><label>Nomor LHP / alasan proses</label><div class="lhp-satu"><input type="text" id="lhp"><button type="button" id="btnLhpAdd" onclick="tambahLhp()" title="Tambah LHP" aria-label="Tambah LHP"><i class="ti ti-plus" aria-hidden="true"></i></button></div></div>
       <div class="field"><label>Tanggal LHP</label><input type="date" id="tglLhp"></div>
-      <div class="field full" id="lhpLainBox" style="margin-top:-4px"><div id="lhpLainList"></div><button type="button" class="small" id="btnLhpAdd" onclick="tambahLhp()"><i class="ti ti-plus" aria-hidden="true"></i> Tambah LHP</button></div>
+      <div class="field full" id="lhpLainBox" style="margin-top:-4px"><div id="lhpLainList"></div></div>
       <div class="field full"><label>Gabung ke LHP dari ST induk (opsional)</label><select id="gabung" onchange="renderLhpLain()"></select></div>
     </div>
     <div class="confirm" id="confirmBox">
@@ -376,7 +377,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
-const VERSI_APP = "13";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
+const VERSI_APP = "13.1";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
 const API_URL = "https://script.google.com/macros/s/AKfycbzKhvPAQiuscqOu-y--iMACismgih-1VHDyS0DmMkHuK3At-Ks4i6iS8qGTPtIJSiFiTA/exec";
 // Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
 const BATAS_LHP_HARI = 0;
@@ -1359,7 +1360,9 @@ function renderLhpLain(){
     <input type="date" value="${esc(l.tgl)}" onchange="lhpLain[${i}].tgl=this.value" aria-label="Tanggal LHP ke-${i + 2}">
     <button type="button" class="danger" onclick="hapusLhp(${i})" title="Hapus LHP ini" aria-label="Hapus LHP ke-${i + 2}"><i class="ti ti-trash" aria-hidden="true"></i></button>
   </div>`).join("");
-  $("lhpLainBox").style.display = $("gabung").value ? "none" : "";
+  const gab = !!$("gabung").value;
+  $("lhpLainBox").style.display = gab || !lhpLain.length ? "none" : "";
+  $("btnLhpAdd").style.display = gab ? "none" : "";
 }
 function tambahLhp(){
   lhpLain.push({lhp: "", tgl: ""});
