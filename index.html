@@ -144,6 +144,11 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 .lhp-list{display:flex;flex-direction:column;gap:6px;margin:0 0 6px 14px;padding-left:14px;border-left:2px solid var(--biru-muda)}
 .lhp-row2{padding:9px 12px;border-radius:10px;background:#fff;border:1px solid var(--garis)}
 .lhp-no2{font-weight:700;font-size:13px}
+.lhp-lain{display:grid;grid-template-columns:minmax(0,1fr) 160px 34px;gap:8px;align-items:center;margin-bottom:8px}
+.lhp-lain button{padding:0;height:38px;width:34px;display:inline-flex;align-items:center;justify-content:center}
+#btnLhpAdd{width:auto;align-self:flex-start}
+#lhpLainBox{display:flex;flex-direction:column}
+@media (max-width:600px){.lhp-lain{grid-template-columns:minmax(0,1fr) 34px}.lhp-lain input[type=date]{grid-column:1}}
 .overlay{position:fixed;inset:0;background:rgba(15,23,42,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .overlay.open{display:flex}
 .modal{background:#fff;border-radius:16px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,.25)}
@@ -351,7 +356,8 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
       </div>
       <div class="field"><label>Nomor LHP / alasan proses</label><input type="text" id="lhp"></div>
       <div class="field"><label>Tanggal LHP</label><input type="date" id="tglLhp"></div>
-      <div class="field full"><label>Gabung ke LHP dari ST induk (opsional)</label><select id="gabung"></select></div>
+      <div class="field full" id="lhpLainBox" style="margin-top:-4px"><div id="lhpLainList"></div><button type="button" class="small" id="btnLhpAdd" onclick="tambahLhp()"><i class="ti ti-plus" aria-hidden="true"></i> Tambah LHP</button></div>
+      <div class="field full"><label>Gabung ke LHP dari ST induk (opsional)</label><select id="gabung" onchange="renderLhpLain()"></select></div>
     </div>
     <div class="confirm" id="confirmBox">
       <span>Yakin ingin menghapus kegiatan ini? Barisnya dihapus dari register dan nomor kegiatan sesudahnya ikut bergeser naik.</span>
@@ -370,7 +376,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
-const VERSI_APP = "12.2";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
+const VERSI_APP = "13";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
 const API_URL = "https://script.google.com/macros/s/AKfycbzKhvPAQiuscqOu-y--iMACismgih-1VHDyS0DmMkHuK3At-Ks4i6iS8qGTPtIJSiFiTA/exec";
 // Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
 const BATAS_LHP_HARI = 0;
@@ -808,7 +814,7 @@ function renderTable(){
       <td><div class="uraian" title="Klik untuk menampilkan seluruh uraian dan tim" onclick="bukaBaris(this)">${esc(x.uraian) || "-"}</div><div class="kecil" style="margin-top:4px">${fmt(x.mulai)} s.d. ${fmt(x.selesai)}</div></td>
       <td data-l="Tim">${jmlTim ? `<details class="tim"><summary>${jmlTim} orang <i class="ti ti-chevron-down" aria-hidden="true" style="font-size:13px"></i></summary>${daftarTimHtml(x.tim)}</details>` : '<span class="muted">-</span>'}</td>
       <td data-l="Status"><span class="st ${selesai ? "selesai" : "proses"}"><i></i>${esc(x.status || "Proses")}</span>${tunda > 0 ? `<div><span class="badge tunda${BATAS_LHP_HARI && tunda > BATAS_LHP_HARI ? " merah" : ""}">Tertunda ${tunda} hari</span></div>` : ""}</td>
-      <td data-l="LHP">${x.lhp ? `<div style="font-weight:500">${esc(x.lhp)}</div><div class="kecil">${fmt(x.tglLhp)}</div>` : '<span class="muted">Belum ada</span>'}</td>
+      <td data-l="LHP">${x.lhp ? `<div style="font-weight:500">${esc(x.lhp)}</div><div class="kecil">${fmt(x.tglLhp)}</div>` + (x.lhpLain || []).map(l => `<div style="font-weight:500;margin-top:6px">${esc(l.lhp)}</div><div class="kecil">${fmt(l.tgl)}</div>`).join("") : '<span class="muted">Belum ada</span>'}</td>
       <td><div class="aksi">${bolehTulis() ? `<button class="ikon" title="Ubah kegiatan" aria-label="Ubah kegiatan" onclick="openForm(${x.row})"><i class="ti ti-pencil" aria-hidden="true"></i></button><button class="ikon" title="Buat SPPD" aria-label="Buat SPPD" onclick="buatSppd(${x.row})"><i class="ti ti-file-text" aria-hidden="true"></i></button>` : ""}${adalahAdmin() ? `<button class="ikon hapus" title="Hapus kegiatan" aria-label="Hapus kegiatan" onclick="hapusBaris(${x.row})"><i class="ti ti-trash" aria-hidden="true"></i></button>` : ""}</div></td>
     </tr>`;
   }).join("") : `<tr><td colspan="8" class="empty">Tidak ada data yang cocok.</td></tr>`;
@@ -850,7 +856,7 @@ function dataTerfilter(){
     if(tabStatus === "tunda" && hariTunda(x) <= 0) return false;
     if(th && (x.mulai||"").slice(0,4) !== th) return false;
     if(b && x.mulai && (+x.mulai.split("-")[1]) !== +b) return false;
-    if(q && ![x.uraian,x.surat,x.lhp,x.sumber,x.jenis,x.tim].join(" ").toLowerCase().includes(q)) return false;
+    if(q && ![x.uraian,x.surat,x.lhp,(x.lhpLain || []).map(l => l.lhp).join(" "),x.sumber,x.jenis,x.tim].join(" ").toLowerCase().includes(q)) return false;
     return true;
   });
 }
@@ -1030,6 +1036,8 @@ function openForm(row){
   $("gabung").value = g ? g[1] : "";
   $("lhp").value = g ? "" : (x.lhp || "");
   $("tglLhp").value = x.tglLhp || "";
+  lhpLain = (x.lhpLain || []).map(l => ({lhp: l.lhp || "", tgl: l.tgl || ""}));
+  renderLhpLain();
   $("pdf").value = "";
   $("pdfInfo").innerHTML = x.link ? `PDF sudah ada. <a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat</a>. Pilih file baru hanya jika ingin menggantinya.` : "";
   loadTimForm(x.tim);
@@ -1057,8 +1065,11 @@ async function saveForm(){
     jadwal: jadwalUntukSimpan(),
     status: $("status_f").value || "Proses",
     lhp: $("gabung").value ? "Gabung ST " + $("gabung").value : $("lhp").value.trim(),
-    tglLhp: $("gabung").value ? ((indukLhp($("gabung").value) || {}).tglLhp || "") : $("tglLhp").value
+    tglLhp: $("gabung").value ? ((indukLhp($("gabung").value) || {}).tglLhp || "") : $("tglLhp").value,
+    lhpLain: $("gabung").value ? [] : lhpLain.map(l => ({lhp: String(l.lhp || "").trim(), tgl: l.tgl || ""})).filter(l => l.lhp)
   };
+  // kalau LHP pertama dikosongkan tetapi ada LHP tambahan, yang tambahan naik menjadi LHP pertama
+  if(!item.lhp && item.lhpLain.length){ const a = item.lhpLain.shift(); item.lhp = a.lhp; item.tglLhp = a.tgl; }
   if(!item.uraian && !item.surat){ alert("Isi minimal uraian kegiatan atau nomor surat tugas."); return; }
   if(!item.mulai || !item.selesai){ alert("Masa pemeriksaan (mulai dan selesai) wajib diisi."); return; }
   if(item.mulai && item.selesai && item.selesai < item.mulai){ alert("Tanggal selesai tidak boleh sebelum tanggal mulai."); return; }
@@ -1340,12 +1351,36 @@ function toggleLhpJenis(j){
   lhpBuka = lhpBuka === j ? "" : j;
   renderLhpMenu();
 }
+// ===== LHP lebih dari satu: LHP pertama di kolom biasa, sisanya di daftar "LHP lainnya" =====
+let lhpLain = [];
+function renderLhpLain(){
+  $("lhpLainList").innerHTML = lhpLain.map((l, i) => `<div class="lhp-lain">
+    <input type="text" placeholder="Nomor LHP ke-${i + 2}" value="${esc(l.lhp)}" oninput="lhpLain[${i}].lhp=this.value" aria-label="Nomor LHP ke-${i + 2}">
+    <input type="date" value="${esc(l.tgl)}" onchange="lhpLain[${i}].tgl=this.value" aria-label="Tanggal LHP ke-${i + 2}">
+    <button type="button" class="danger" onclick="hapusLhp(${i})" title="Hapus LHP ini" aria-label="Hapus LHP ke-${i + 2}"><i class="ti ti-trash" aria-hidden="true"></i></button>
+  </div>`).join("");
+  $("lhpLainBox").style.display = $("gabung").value ? "none" : "";
+}
+function tambahLhp(){
+  lhpLain.push({lhp: "", tgl: ""});
+  renderLhpLain();
+  const el = $("lhpLainList").querySelectorAll("input[type=text]");
+  if(el.length) el[el.length - 1].focus();
+}
+function hapusLhp(i){ lhpLain.splice(i, 1); renderLhpLain(); }
+// semua LHP sebuah kegiatan, LHP pertama lebih dulu
+function semuaLhp(x){
+  const a = [];
+  if(x.lhp && !/^Gabung ST/i.test(x.lhp)) a.push({lhp: x.lhp, tgl: x.tglLhp || ""});
+  (x.lhpLain || []).forEach(l => { if(l.lhp) a.push({lhp: l.lhp, tgl: l.tgl || ""}); });
+  return a;
+}
 function renderLhpMenu(){
   const grup = {};
-  data.filter(x => x.lhp && !/^Gabung ST/i.test(x.lhp)).forEach(x => {
+  data.forEach(x => semuaLhp(x).forEach(l => {
     const j = x.jenis || "Tanpa jenis";
-    (grup[j] = grup[j] || []).push(x);
-  });
+    (grup[j] = grup[j] || []).push(Object.assign({}, x, {lhp: l.lhp, tglLhp: l.tgl}));
+  }));
   const jenisList = Object.keys(grup).sort((a,b) => a.localeCompare(b,"id"));
   if(!jenisList.length){
     $("lhpMenu").innerHTML = `<div class="muted" style="padding:8px 6px">Belum ada nomor LHP.</div>`;
@@ -1376,7 +1411,7 @@ function tampilHal(h){
 }
 function perbaruiJudul(){
   $("judulHal").textContent = JUDUL_HAL[halAktif];
-  const nLhp = data.filter(x => x.lhp && !/^Gabung ST/i.test(x.lhp)).length;
+  const nLhp = data.reduce((n, x) => n + semuaLhp(x).length, 0);
   $("subHal").textContent = halAktif === "lhp" ? nLhp + " LHP tercatat, dikelompokkan per jenis penugasan"
     : halAktif === "statistik" ? "Ringkasan " + data.length + " kegiatan pengawasan"
     : data.length + " kegiatan tercatat";
