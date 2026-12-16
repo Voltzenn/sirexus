@@ -185,6 +185,22 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 .confirm.show{display:flex}
 .drawer-ov{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;z-index:39}
 .drawer-ov.open{display:block}
+/* Layar laptop: kolom tetap dipersempit supaya kolom uraian tidak tergencet */
+@media (max-width:1550px){
+  .main{padding:22px 20px 36px}
+  .reg col.k-no{width:44px!important}.reg col.k-jenis{width:92px!important}.reg col.k-surat{width:140px!important}
+  .reg col.k-tim{width:170px!important}.reg col.k-status{width:104px!important}.reg col.k-lhp{width:120px!important}.reg col.k-aksi{width:124px!important}
+  .reg th,.reg td{padding-left:9px;padding-right:9px}
+}
+/* Layar sempit: tabel berubah menjadi kartu per kegiatan */
+@media (max-width:1250px){
+  .reg thead{display:none}
+  .reg,.reg tbody,.reg tr,.reg td{display:block;width:100%}
+  .reg tr{background:#fff;border:1px solid var(--garis);border-radius:12px;margin-bottom:10px;padding:6px 0}
+  .reg td,.reg td:first-child,.reg td:last-child{border:none;border-radius:0;padding:5px 14px;background:none!important}
+  .aksi{justify-content:flex-start}
+  .reg td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--abu);margin-bottom:2px}
+}
 @media (max-width:900px){
   .side{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform .25s}
   .side.open{transform:none}
@@ -240,7 +256,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
         <button class="primary" id="btnAdd"><i class="ti ti-plus" aria-hidden="true"></i> Tambah</button>
       </div>
       <table class="reg">
-        <colgroup><col style="width:50px"><col style="width:100px"><col style="width:160px"><col><col style="width:250px"><col style="width:130px"><col style="width:150px"><col style="width:136px"></colgroup>
+        <colgroup><col class="k-no" style="width:50px"><col class="k-jenis" style="width:100px"><col class="k-surat" style="width:160px"><col><col class="k-tim" style="width:250px"><col class="k-status" style="width:130px"><col class="k-lhp" style="width:150px"><col class="k-aksi" style="width:136px"></colgroup>
         <thead><tr><th>No</th><th>Jenis</th><th>Surat tugas</th><th>Uraian kegiatan</th><th>Tim</th><th>Status</th><th>LHP</th><th style="text-align:right">Aksi</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
@@ -354,7 +370,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
-const VERSI_APP = "12";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
+const VERSI_APP = "12.1";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
 const API_URL = "https://script.google.com/macros/s/AKfycbzKhvPAQiuscqOu-y--iMACismgih-1VHDyS0DmMkHuK3At-Ks4i6iS8qGTPtIJSiFiTA/exec";
 // Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
 const BATAS_LHP_HARI = 0;
