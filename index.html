@@ -370,7 +370,7 @@ details.tim .daftar .peran{grid-column:1/-1;font-size:11px;font-weight:600;color
 
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
-const VERSI_APP = "12.1";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
+const VERSI_APP = "12.2";   // angka setelah titik = perubahan tampilan saja (Code.gs tidak berubah)   // nomor update tampilan (index.html)
 const API_URL = "https://script.google.com/macros/s/AKfycbzKhvPAQiuscqOu-y--iMACismgih-1VHDyS0DmMkHuK3At-Ks4i6iS8qGTPtIJSiFiTA/exec";
 // Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
 const BATAS_LHP_HARI = 0;
@@ -770,10 +770,18 @@ function renderFilters(){
   sb.innerHTML = `<option value="">Semua bulan</option>` + BULAN.map((b,i) => `<option value="${i+1}">${b}</option>`).join("");
   sb.value = cb;
 }
-// Jumlah baris per halaman bisa dipilih (20, 30, 40) dan diingat di browser ini
-const PILIHAN_BARIS = [20, 30, 40];
+// Jumlah baris per halaman: kelipatan 20 (20, 40, 60, ...) sampai "Semua", diingat di browser ini
+const SEMUA_BARIS = 100000;
 let PER_HALAMAN = 20;
-try{ const s = Number(localStorage.getItem("sirexus_baris")); if(PILIHAN_BARIS.includes(s)) PER_HALAMAN = s; }catch(e){}
+try{ const s = Number(localStorage.getItem("sirexus_baris")); if(s === SEMUA_BARIS || (s > 0 && s % 20 === 0)) PER_HALAMAN = s; }catch(e){}
+function pilihanBaris(total){
+  const a = [];
+  for(let n = 20; n < total; n += 20) a.push(n);
+  if(PER_HALAMAN !== SEMUA_BARIS && !a.includes(PER_HALAMAN)) a.push(PER_HALAMAN);
+  a.sort((x, y) => x - y);
+  a.push(SEMUA_BARIS);
+  return a;
+}
 function aturBaris(n){
   PER_HALAMAN = Number(n) || 20;
   try{ localStorage.setItem("sirexus_baris", String(PER_HALAMAN)); }catch(e){}
@@ -814,7 +822,7 @@ function renderPager(total, jmlHal){
     if(i === 1 || i === jmlHal || Math.abs(i - halaman) <= 1) no.push(i);
     else if(no[no.length - 1] !== "…") no.push("…");
   }
-  const pilih = `<label class="per-baris">Tampilkan <select onchange="aturBaris(this.value)">${PILIHAN_BARIS.map(n => `<option value="${n}"${n === PER_HALAMAN ? " selected" : ""}>${n}</option>`).join("")}</select> baris</label>`;
+  const pilih = `<label class="per-baris">Tampilkan <select onchange="aturBaris(this.value)">${pilihanBaris(total).map(n => `<option value="${n}"${n === PER_HALAMAN ? " selected" : ""}>${n === SEMUA_BARIS ? "Semua" : n}</option>`).join("")}</select> baris</label>`;
   $("pager").innerHTML = `<span class="pager-kiri">${pilih}<span>Menampilkan ${dari}–${sampai} dari ${total}</span></span><div class="hlm">
     <button aria-label="Sebelumnya" onclick="keHalaman(${halaman - 1})" ${halaman <= 1 ? "disabled" : ""}><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
     ${no.map(i => i === "…" ? `<span>…</span>` : `<button class="${i === halaman ? "on" : ""}" onclick="keHalaman(${i})">${i}</button>`).join("")}
